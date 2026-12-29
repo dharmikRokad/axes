@@ -22,6 +22,7 @@ import 'package:axes_client/features/countdowns/presentation/pages/countdown_edi
 import 'package:axes_client/features/countdowns/presentation/pages/countdowns_page.dart';
 import 'package:axes_client/features/countdowns/presentation/providers/countdowns_provider.dart';
 import 'package:axes_client/features/events/domain/entities/event_entity.dart';
+import 'package:axes_client/features/events/presentation/widgets/quick_create_event_sheet.dart';
 import 'package:axes_client/features/habits/domain/entities/habit_entity.dart';
 import 'package:axes_client/features/habits/domain/usecases/habit_usecases.dart';
 import 'package:axes_client/features/habits/presentation/pages/habits_page.dart';
@@ -474,5 +475,57 @@ void main() {
     expect(find.text('Theme'), findsOneWidget);
     expect(find.text('Display'), findsOneWidget);
     expect(find.text('App Icons'), findsNothing);
+  });
+
+  testWidgets('QuickCreateEventSheet formats event times in 24-hour format', (
+    tester,
+  ) async {
+    final getCurrent = _MockGetCurrentUserUseCase();
+    final getLists = _MockGetListsUseCase();
+    when(() => getCurrent(any())).thenAnswer((_) async => right(testUser));
+    when(() => getLists(any())).thenAnswer(
+      (_) async => right([
+        const CalendarListEntity(
+          id: 'l1',
+          ownerId: 'u1',
+          name: 'Inbox',
+          isInbox: true,
+        ),
+      ]),
+    );
+
+    final editingEvent = EventEntity(
+      id: 'ev1',
+      ownerId: 'u1',
+      listId: 'l1',
+      title: 'Visit - Navakar',
+      type: EventType.event,
+      startDateTime: DateTime(2027, 1, 1, 20, 20),
+      endDateTime: DateTime(2027, 1, 1, 22, 0),
+      hasTime: true,
+    );
+
+    await tester.pumpWidget(
+      wrap(
+        Scaffold(
+          body: QuickCreateEventSheet(editing: editingEvent),
+        ),
+        [
+          getCurrentUserUseCaseProvider.overrideWithValue(getCurrent),
+          getListsUseCaseProvider.overrideWithValue(getLists),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('20:20'), findsOneWidget);
+    expect(find.text('22:00'), findsOneWidget);
+    expect(find.text('8:20 PM'), findsNothing);
+
+    await tester.tap(find.text('20:20'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('AM'), findsNothing);
+    expect(find.text('PM'), findsNothing);
   });
 }

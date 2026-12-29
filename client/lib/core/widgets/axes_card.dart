@@ -25,6 +25,7 @@ class AxesCard extends StatelessWidget {
     final borderRadius = BorderRadius.circular(AppRadius.card);
     return Material(
       color: backgroundColor ?? context.appColors.cardSurface,
+      clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: borderRadius,
         side: BorderSide(color: context.appColors.cardBorder),

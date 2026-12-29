@@ -249,13 +249,12 @@ class _HabitEditorPageState extends ConsumerState<HabitEditorPage> {
   }
 
   Future<void> _addReminder() async {
-    final picked = await showTimePicker(
-      context: context,
+    final picked = await showAxesTimePicker(
+      context,
       initialTime: const TimeOfDay(hour: 9, minute: 0),
     );
     if (picked == null || !mounted) return;
-    final formatted =
-        '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+    final formatted = formatTime24Hour(picked);
     if (!_reminders.contains(formatted)) {
       setState(() {
         _reminders.add(formatted);

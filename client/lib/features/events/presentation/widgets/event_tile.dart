@@ -59,12 +59,14 @@ class EventTile extends StatelessWidget {
               if (showListColor)
                 Container(
                   width: AppSizes.priorityStripWidth,
+                  margin: const EdgeInsets.only(
+                    left: AppSpacing.sm,
+                    top: AppSpacing.md,
+                    bottom: AppSpacing.md,
+                  ),
                   decoration: BoxDecoration(
                     color: listTint,
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(AppRadius.card),
-                      bottomLeft: Radius.circular(AppRadius.card),
-                    ),
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
                   ),
                 ),
               Expanded(

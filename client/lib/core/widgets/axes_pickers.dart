@@ -185,3 +185,27 @@ class AxesDateRow extends StatelessWidget {
     );
   }
 }
+
+/// Opens a Material time picker forced into 24-hour (`00:00`–`23:59`) mode.
+Future<TimeOfDay?> showAxesTimePicker(
+  BuildContext context, {
+  required TimeOfDay initialTime,
+}) {
+  return showTimePicker(
+    context: context,
+    initialTime: initialTime,
+    builder: (pickerContext, child) => MediaQuery(
+      data: MediaQuery.of(pickerContext).copyWith(
+        alwaysUse24HourFormat: true,
+      ),
+      child: child ?? const SizedBox.shrink(),
+    ),
+  );
+}
+
+/// Formats a [TimeOfDay] in strict 24-hour `HH:mm` notation.
+String formatTime24Hour(TimeOfDay time) {
+  final h = time.hour.toString().padLeft(2, '0');
+  final m = time.minute.toString().padLeft(2, '0');
+  return '$h:$m';
+}

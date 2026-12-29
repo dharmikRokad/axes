@@ -8,6 +8,7 @@ import 'package:axes_client/core/extensions/spacing_extensions.dart';
 import 'package:axes_client/core/extensions/widget_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_badges.dart';
+import 'package:axes_client/core/widgets/axes_pickers.dart';
 import 'package:axes_client/features/auth/presentation/providers/auth_provider.dart';
 import 'package:axes_client/features/events/domain/entities/event_entity.dart';
 import 'package:axes_client/features/events/domain/repositories/event_repository.dart';
@@ -284,8 +285,8 @@ class _QuickCreateEventSheetState extends ConsumerState<QuickCreateEventSheet> {
   }
 
   Future<void> _pickStartTime() async {
-    final picked = await showTimePicker(
-      context: context,
+    final picked = await showAxesTimePicker(
+      context,
       initialTime: _startTime ?? const TimeOfDay(hour: 9, minute: 0),
     );
     if (picked != null && mounted) {
@@ -301,8 +302,8 @@ class _QuickCreateEventSheetState extends ConsumerState<QuickCreateEventSheet> {
   }
 
   Future<void> _pickEndTime() async {
-    final picked = await showTimePicker(
-      context: context,
+    final picked = await showAxesTimePicker(
+      context,
       initialTime: _endTime ??
           TimeOfDay(
             hour: ((_startTime?.hour ?? 9) + 1) % 24,
@@ -558,7 +559,7 @@ class _SchedulePanel extends StatelessWidget {
                   label: Text(
                     allDay || startTime == null
                         ? 'Add Time'
-                        : startTime!.format(context),
+                        : formatTime24Hour(startTime!),
                   ),
                   onPressed: onPickStartTime,
                 ),
@@ -569,7 +570,7 @@ class _SchedulePanel extends StatelessWidget {
                 ActionChip(
                   avatar: const Icon(Icons.arrow_forward_rounded, size: 16),
                   label: Text(
-                    endTime == null ? 'End Time' : endTime!.format(context),
+                    endTime == null ? 'End Time' : formatTime24Hour(endTime!),
                   ),
                   onPressed: onPickEndTime,
                 ),
