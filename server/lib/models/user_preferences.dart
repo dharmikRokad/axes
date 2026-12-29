@@ -10,7 +10,6 @@ abstract class UserPreferences with _$UserPreferences {
   const factory UserPreferences({
     @Default('system') String themeMode,
     @Default('default') String colorSeries,
-    @Default('default') String appIcon,
     @Default('default') String fontSize,
     @Default(true) bool showSidebarCount,
     @Default(false) bool hideNote,

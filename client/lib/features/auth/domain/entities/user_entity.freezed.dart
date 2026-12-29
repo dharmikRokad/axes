@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$UserPreferencesEntity {
 
- String get themeMode; String get colorSeries; String get appIcon; String get fontSize; bool get showSidebarCount; bool get hideNote; bool get showListColor; String get completedTaskStyle; String get timeFormat; String get startWeekOn; String get additionalCalendar; bool get showWeekNumbers; bool get timeZoneEnabled; List<String> get tabBarOrder; Map<String, dynamic> get extra;
+ String get themeMode; String get colorSeries; String get fontSize; bool get showSidebarCount; bool get hideNote; bool get showListColor; String get completedTaskStyle; String get timeFormat; String get startWeekOn; String get additionalCalendar; bool get showWeekNumbers; bool get timeZoneEnabled; List<String> get tabBarOrder; Map<String, dynamic> get extra;
 /// Create a copy of UserPreferencesEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $UserPreferencesEntityCopyWith<UserPreferencesEntity> get copyWith => _$UserPref
 @override
 bool operator ==(Object other) {
   final _this = this as UserPreferencesEntity;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserPreferencesEntity&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.colorSeries, _this.colorSeries) || other.colorSeries == _this.colorSeries)&&(identical(other.appIcon, _this.appIcon) || other.appIcon == _this.appIcon)&&(identical(other.fontSize, _this.fontSize) || other.fontSize == _this.fontSize)&&(identical(other.showSidebarCount, _this.showSidebarCount) || other.showSidebarCount == _this.showSidebarCount)&&(identical(other.hideNote, _this.hideNote) || other.hideNote == _this.hideNote)&&(identical(other.showListColor, _this.showListColor) || other.showListColor == _this.showListColor)&&(identical(other.completedTaskStyle, _this.completedTaskStyle) || other.completedTaskStyle == _this.completedTaskStyle)&&(identical(other.timeFormat, _this.timeFormat) || other.timeFormat == _this.timeFormat)&&(identical(other.startWeekOn, _this.startWeekOn) || other.startWeekOn == _this.startWeekOn)&&(identical(other.additionalCalendar, _this.additionalCalendar) || other.additionalCalendar == _this.additionalCalendar)&&(identical(other.showWeekNumbers, _this.showWeekNumbers) || other.showWeekNumbers == _this.showWeekNumbers)&&(identical(other.timeZoneEnabled, _this.timeZoneEnabled) || other.timeZoneEnabled == _this.timeZoneEnabled)&&const DeepCollectionEquality().equals(other.tabBarOrder, _this.tabBarOrder)&&const DeepCollectionEquality().equals(other.extra, _this.extra));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserPreferencesEntity&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.colorSeries, _this.colorSeries) || other.colorSeries == _this.colorSeries)&&(identical(other.fontSize, _this.fontSize) || other.fontSize == _this.fontSize)&&(identical(other.showSidebarCount, _this.showSidebarCount) || other.showSidebarCount == _this.showSidebarCount)&&(identical(other.hideNote, _this.hideNote) || other.hideNote == _this.hideNote)&&(identical(other.showListColor, _this.showListColor) || other.showListColor == _this.showListColor)&&(identical(other.completedTaskStyle, _this.completedTaskStyle) || other.completedTaskStyle == _this.completedTaskStyle)&&(identical(other.timeFormat, _this.timeFormat) || other.timeFormat == _this.timeFormat)&&(identical(other.startWeekOn, _this.startWeekOn) || other.startWeekOn == _this.startWeekOn)&&(identical(other.additionalCalendar, _this.additionalCalendar) || other.additionalCalendar == _this.additionalCalendar)&&(identical(other.showWeekNumbers, _this.showWeekNumbers) || other.showWeekNumbers == _this.showWeekNumbers)&&(identical(other.timeZoneEnabled, _this.timeZoneEnabled) || other.timeZoneEnabled == _this.timeZoneEnabled)&&const DeepCollectionEquality().equals(other.tabBarOrder, _this.tabBarOrder)&&const DeepCollectionEquality().equals(other.extra, _this.extra));
 }
 
 
 @override
 int get hashCode {
   final _this = this as UserPreferencesEntity;
-  return Object.hash(runtimeType,_this.themeMode,_this.colorSeries,_this.appIcon,_this.fontSize,_this.showSidebarCount,_this.hideNote,_this.showListColor,_this.completedTaskStyle,_this.timeFormat,_this.startWeekOn,_this.additionalCalendar,_this.showWeekNumbers,_this.timeZoneEnabled,const DeepCollectionEquality().hash(_this.tabBarOrder),const DeepCollectionEquality().hash(_this.extra));
+  return Object.hash(runtimeType,_this.themeMode,_this.colorSeries,_this.fontSize,_this.showSidebarCount,_this.hideNote,_this.showListColor,_this.completedTaskStyle,_this.timeFormat,_this.startWeekOn,_this.additionalCalendar,_this.showWeekNumbers,_this.timeZoneEnabled,const DeepCollectionEquality().hash(_this.tabBarOrder),const DeepCollectionEquality().hash(_this.extra));
 }
 
 @override
 String toString() {
   final _this = this as UserPreferencesEntity;
-  return 'UserPreferencesEntity(themeMode: ${_this.themeMode}, colorSeries: ${_this.colorSeries}, appIcon: ${_this.appIcon}, fontSize: ${_this.fontSize}, showSidebarCount: ${_this.showSidebarCount}, hideNote: ${_this.hideNote}, showListColor: ${_this.showListColor}, completedTaskStyle: ${_this.completedTaskStyle}, timeFormat: ${_this.timeFormat}, startWeekOn: ${_this.startWeekOn}, additionalCalendar: ${_this.additionalCalendar}, showWeekNumbers: ${_this.showWeekNumbers}, timeZoneEnabled: ${_this.timeZoneEnabled}, tabBarOrder: ${_this.tabBarOrder}, extra: ${_this.extra})';
+  return 'UserPreferencesEntity(themeMode: ${_this.themeMode}, colorSeries: ${_this.colorSeries}, fontSize: ${_this.fontSize}, showSidebarCount: ${_this.showSidebarCount}, hideNote: ${_this.hideNote}, showListColor: ${_this.showListColor}, completedTaskStyle: ${_this.completedTaskStyle}, timeFormat: ${_this.timeFormat}, startWeekOn: ${_this.startWeekOn}, additionalCalendar: ${_this.additionalCalendar}, showWeekNumbers: ${_this.showWeekNumbers}, timeZoneEnabled: ${_this.timeZoneEnabled}, tabBarOrder: ${_this.tabBarOrder}, extra: ${_this.extra})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $UserPreferencesEntityCopyWith<$Res>  {
   factory $UserPreferencesEntityCopyWith(UserPreferencesEntity value, $Res Function(UserPreferencesEntity) _then) = _$UserPreferencesEntityCopyWithImpl;
 @useResult
 $Res call({
- String themeMode, String colorSeries, String appIcon, String fontSize, bool showSidebarCount, bool hideNote, bool showListColor, String completedTaskStyle, String timeFormat, String startWeekOn, String additionalCalendar, bool showWeekNumbers, bool timeZoneEnabled, List<String> tabBarOrder, Map<String, dynamic> extra
+ String themeMode, String colorSeries, String fontSize, bool showSidebarCount, bool hideNote, bool showListColor, String completedTaskStyle, String timeFormat, String startWeekOn, String additionalCalendar, bool showWeekNumbers, bool timeZoneEnabled, List<String> tabBarOrder, Map<String, dynamic> extra
 });
 
 
@@ -68,11 +68,10 @@ class _$UserPreferencesEntityCopyWithImpl<$Res>
 
 /// Create a copy of UserPreferencesEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? themeMode = null,Object? colorSeries = null,Object? appIcon = null,Object? fontSize = null,Object? showSidebarCount = null,Object? hideNote = null,Object? showListColor = null,Object? completedTaskStyle = null,Object? timeFormat = null,Object? startWeekOn = null,Object? additionalCalendar = null,Object? showWeekNumbers = null,Object? timeZoneEnabled = null,Object? tabBarOrder = null,Object? extra = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? themeMode = null,Object? colorSeries = null,Object? fontSize = null,Object? showSidebarCount = null,Object? hideNote = null,Object? showListColor = null,Object? completedTaskStyle = null,Object? timeFormat = null,Object? startWeekOn = null,Object? additionalCalendar = null,Object? showWeekNumbers = null,Object? timeZoneEnabled = null,Object? tabBarOrder = null,Object? extra = null,}) {
   return _then(UserPreferencesEntity(
 themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as String,colorSeries: null == colorSeries ? _self.colorSeries : colorSeries // ignore: cast_nullable_to_non_nullable
-as String,appIcon: null == appIcon ? _self.appIcon : appIcon // ignore: cast_nullable_to_non_nullable
 as String,fontSize: null == fontSize ? _self.fontSize : fontSize // ignore: cast_nullable_to_non_nullable
 as String,showSidebarCount: null == showSidebarCount ? _self.showSidebarCount : showSidebarCount // ignore: cast_nullable_to_non_nullable
 as bool,hideNote: null == hideNote ? _self.hideNote : hideNote // ignore: cast_nullable_to_non_nullable
@@ -170,10 +169,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String themeMode,  String colorSeries,  String appIcon,  String fontSize,  bool showSidebarCount,  bool hideNote,  bool showListColor,  String completedTaskStyle,  String timeFormat,  String startWeekOn,  String additionalCalendar,  bool showWeekNumbers,  bool timeZoneEnabled,  List<String> tabBarOrder,  Map<String, dynamic> extra)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String themeMode,  String colorSeries,  String fontSize,  bool showSidebarCount,  bool hideNote,  bool showListColor,  String completedTaskStyle,  String timeFormat,  String startWeekOn,  String additionalCalendar,  bool showWeekNumbers,  bool timeZoneEnabled,  List<String> tabBarOrder,  Map<String, dynamic> extra)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserPreferencesEntity() when $default != null:
-return $default(_that.themeMode,_that.colorSeries,_that.appIcon,_that.fontSize,_that.showSidebarCount,_that.hideNote,_that.showListColor,_that.completedTaskStyle,_that.timeFormat,_that.startWeekOn,_that.additionalCalendar,_that.showWeekNumbers,_that.timeZoneEnabled,_that.tabBarOrder,_that.extra);case _:
+return $default(_that.themeMode,_that.colorSeries,_that.fontSize,_that.showSidebarCount,_that.hideNote,_that.showListColor,_that.completedTaskStyle,_that.timeFormat,_that.startWeekOn,_that.additionalCalendar,_that.showWeekNumbers,_that.timeZoneEnabled,_that.tabBarOrder,_that.extra);case _:
   return orElse();
 
 }
@@ -191,10 +190,10 @@ return $default(_that.themeMode,_that.colorSeries,_that.appIcon,_that.fontSize,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String themeMode,  String colorSeries,  String appIcon,  String fontSize,  bool showSidebarCount,  bool hideNote,  bool showListColor,  String completedTaskStyle,  String timeFormat,  String startWeekOn,  String additionalCalendar,  bool showWeekNumbers,  bool timeZoneEnabled,  List<String> tabBarOrder,  Map<String, dynamic> extra)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String themeMode,  String colorSeries,  String fontSize,  bool showSidebarCount,  bool hideNote,  bool showListColor,  String completedTaskStyle,  String timeFormat,  String startWeekOn,  String additionalCalendar,  bool showWeekNumbers,  bool timeZoneEnabled,  List<String> tabBarOrder,  Map<String, dynamic> extra)  $default,) {final _that = this;
 switch (_that) {
 case _UserPreferencesEntity():
-return $default(_that.themeMode,_that.colorSeries,_that.appIcon,_that.fontSize,_that.showSidebarCount,_that.hideNote,_that.showListColor,_that.completedTaskStyle,_that.timeFormat,_that.startWeekOn,_that.additionalCalendar,_that.showWeekNumbers,_that.timeZoneEnabled,_that.tabBarOrder,_that.extra);case _:
+return $default(_that.themeMode,_that.colorSeries,_that.fontSize,_that.showSidebarCount,_that.hideNote,_that.showListColor,_that.completedTaskStyle,_that.timeFormat,_that.startWeekOn,_that.additionalCalendar,_that.showWeekNumbers,_that.timeZoneEnabled,_that.tabBarOrder,_that.extra);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +210,10 @@ return $default(_that.themeMode,_that.colorSeries,_that.appIcon,_that.fontSize,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String themeMode,  String colorSeries,  String appIcon,  String fontSize,  bool showSidebarCount,  bool hideNote,  bool showListColor,  String completedTaskStyle,  String timeFormat,  String startWeekOn,  String additionalCalendar,  bool showWeekNumbers,  bool timeZoneEnabled,  List<String> tabBarOrder,  Map<String, dynamic> extra)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String themeMode,  String colorSeries,  String fontSize,  bool showSidebarCount,  bool hideNote,  bool showListColor,  String completedTaskStyle,  String timeFormat,  String startWeekOn,  String additionalCalendar,  bool showWeekNumbers,  bool timeZoneEnabled,  List<String> tabBarOrder,  Map<String, dynamic> extra)?  $default,) {final _that = this;
 switch (_that) {
 case _UserPreferencesEntity() when $default != null:
-return $default(_that.themeMode,_that.colorSeries,_that.appIcon,_that.fontSize,_that.showSidebarCount,_that.hideNote,_that.showListColor,_that.completedTaskStyle,_that.timeFormat,_that.startWeekOn,_that.additionalCalendar,_that.showWeekNumbers,_that.timeZoneEnabled,_that.tabBarOrder,_that.extra);case _:
+return $default(_that.themeMode,_that.colorSeries,_that.fontSize,_that.showSidebarCount,_that.hideNote,_that.showListColor,_that.completedTaskStyle,_that.timeFormat,_that.startWeekOn,_that.additionalCalendar,_that.showWeekNumbers,_that.timeZoneEnabled,_that.tabBarOrder,_that.extra);case _:
   return null;
 
 }
@@ -226,12 +225,11 @@ return $default(_that.themeMode,_that.colorSeries,_that.appIcon,_that.fontSize,_
 
 
 class _UserPreferencesEntity implements UserPreferencesEntity {
-  const _UserPreferencesEntity({this.themeMode = 'system', this.colorSeries = 'default', this.appIcon = 'default', this.fontSize = 'default', this.showSidebarCount = true, this.hideNote = false, this.showListColor = true, this.completedTaskStyle = 'default', this.timeFormat = 'system', this.startWeekOn = 'monday', this.additionalCalendar = 'none', this.showWeekNumbers = false, this.timeZoneEnabled = false,  List<String> tabBarOrder = const ['today', 'calendar', 'habits', 'countdown', 'settings'],  Map<String, dynamic> extra = const {}}): _tabBarOrder = tabBarOrder,_extra = extra;
+  const _UserPreferencesEntity({this.themeMode = 'system', this.colorSeries = 'default', this.fontSize = 'default', this.showSidebarCount = true, this.hideNote = false, this.showListColor = true, this.completedTaskStyle = 'default', this.timeFormat = 'system', this.startWeekOn = 'monday', this.additionalCalendar = 'none', this.showWeekNumbers = false, this.timeZoneEnabled = false,  List<String> tabBarOrder = const ['today', 'calendar', 'habits', 'countdown', 'settings'],  Map<String, dynamic> extra = const {}}): _tabBarOrder = tabBarOrder,_extra = extra;
   
 
 @override@JsonKey() final  String themeMode;
 @override@JsonKey() final  String colorSeries;
-@override@JsonKey() final  String appIcon;
 @override@JsonKey() final  String fontSize;
 @override@JsonKey() final  bool showSidebarCount;
 @override@JsonKey() final  bool hideNote;
@@ -267,18 +265,18 @@ _$UserPreferencesEntityCopyWith<_UserPreferencesEntity> get copyWith => __$UserP
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserPreferencesEntity&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.colorSeries, colorSeries) || other.colorSeries == colorSeries)&&(identical(other.appIcon, appIcon) || other.appIcon == appIcon)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.showSidebarCount, showSidebarCount) || other.showSidebarCount == showSidebarCount)&&(identical(other.hideNote, hideNote) || other.hideNote == hideNote)&&(identical(other.showListColor, showListColor) || other.showListColor == showListColor)&&(identical(other.completedTaskStyle, completedTaskStyle) || other.completedTaskStyle == completedTaskStyle)&&(identical(other.timeFormat, timeFormat) || other.timeFormat == timeFormat)&&(identical(other.startWeekOn, startWeekOn) || other.startWeekOn == startWeekOn)&&(identical(other.additionalCalendar, additionalCalendar) || other.additionalCalendar == additionalCalendar)&&(identical(other.showWeekNumbers, showWeekNumbers) || other.showWeekNumbers == showWeekNumbers)&&(identical(other.timeZoneEnabled, timeZoneEnabled) || other.timeZoneEnabled == timeZoneEnabled)&&const DeepCollectionEquality().equals(other.tabBarOrder, _tabBarOrder)&&const DeepCollectionEquality().equals(other.extra, _extra));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserPreferencesEntity&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.colorSeries, colorSeries) || other.colorSeries == colorSeries)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.showSidebarCount, showSidebarCount) || other.showSidebarCount == showSidebarCount)&&(identical(other.hideNote, hideNote) || other.hideNote == hideNote)&&(identical(other.showListColor, showListColor) || other.showListColor == showListColor)&&(identical(other.completedTaskStyle, completedTaskStyle) || other.completedTaskStyle == completedTaskStyle)&&(identical(other.timeFormat, timeFormat) || other.timeFormat == timeFormat)&&(identical(other.startWeekOn, startWeekOn) || other.startWeekOn == startWeekOn)&&(identical(other.additionalCalendar, additionalCalendar) || other.additionalCalendar == additionalCalendar)&&(identical(other.showWeekNumbers, showWeekNumbers) || other.showWeekNumbers == showWeekNumbers)&&(identical(other.timeZoneEnabled, timeZoneEnabled) || other.timeZoneEnabled == timeZoneEnabled)&&const DeepCollectionEquality().equals(other.tabBarOrder, _tabBarOrder)&&const DeepCollectionEquality().equals(other.extra, _extra));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,themeMode,colorSeries,appIcon,fontSize,showSidebarCount,hideNote,showListColor,completedTaskStyle,timeFormat,startWeekOn,additionalCalendar,showWeekNumbers,timeZoneEnabled,const DeepCollectionEquality().hash(_tabBarOrder),const DeepCollectionEquality().hash(_extra));
+    return Object.hash(runtimeType,themeMode,colorSeries,fontSize,showSidebarCount,hideNote,showListColor,completedTaskStyle,timeFormat,startWeekOn,additionalCalendar,showWeekNumbers,timeZoneEnabled,const DeepCollectionEquality().hash(_tabBarOrder),const DeepCollectionEquality().hash(_extra));
 }
 
 @override
 String toString() {
-    return 'UserPreferencesEntity(themeMode: $themeMode, colorSeries: $colorSeries, appIcon: $appIcon, fontSize: $fontSize, showSidebarCount: $showSidebarCount, hideNote: $hideNote, showListColor: $showListColor, completedTaskStyle: $completedTaskStyle, timeFormat: $timeFormat, startWeekOn: $startWeekOn, additionalCalendar: $additionalCalendar, showWeekNumbers: $showWeekNumbers, timeZoneEnabled: $timeZoneEnabled, tabBarOrder: $tabBarOrder, extra: $extra)';
+    return 'UserPreferencesEntity(themeMode: $themeMode, colorSeries: $colorSeries, fontSize: $fontSize, showSidebarCount: $showSidebarCount, hideNote: $hideNote, showListColor: $showListColor, completedTaskStyle: $completedTaskStyle, timeFormat: $timeFormat, startWeekOn: $startWeekOn, additionalCalendar: $additionalCalendar, showWeekNumbers: $showWeekNumbers, timeZoneEnabled: $timeZoneEnabled, tabBarOrder: $tabBarOrder, extra: $extra)';
 }
 
 
@@ -289,7 +287,7 @@ abstract mixin class _$UserPreferencesEntityCopyWith<$Res> implements $UserPrefe
   factory _$UserPreferencesEntityCopyWith(_UserPreferencesEntity value, $Res Function(_UserPreferencesEntity) _then) = __$UserPreferencesEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String themeMode, String colorSeries, String appIcon, String fontSize, bool showSidebarCount, bool hideNote, bool showListColor, String completedTaskStyle, String timeFormat, String startWeekOn, String additionalCalendar, bool showWeekNumbers, bool timeZoneEnabled, List<String> tabBarOrder, Map<String, dynamic> extra
+ String themeMode, String colorSeries, String fontSize, bool showSidebarCount, bool hideNote, bool showListColor, String completedTaskStyle, String timeFormat, String startWeekOn, String additionalCalendar, bool showWeekNumbers, bool timeZoneEnabled, List<String> tabBarOrder, Map<String, dynamic> extra
 });
 
 
@@ -306,11 +304,10 @@ class __$UserPreferencesEntityCopyWithImpl<$Res>
 
 /// Create a copy of UserPreferencesEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? themeMode = null,Object? colorSeries = null,Object? appIcon = null,Object? fontSize = null,Object? showSidebarCount = null,Object? hideNote = null,Object? showListColor = null,Object? completedTaskStyle = null,Object? timeFormat = null,Object? startWeekOn = null,Object? additionalCalendar = null,Object? showWeekNumbers = null,Object? timeZoneEnabled = null,Object? tabBarOrder = null,Object? extra = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? themeMode = null,Object? colorSeries = null,Object? fontSize = null,Object? showSidebarCount = null,Object? hideNote = null,Object? showListColor = null,Object? completedTaskStyle = null,Object? timeFormat = null,Object? startWeekOn = null,Object? additionalCalendar = null,Object? showWeekNumbers = null,Object? timeZoneEnabled = null,Object? tabBarOrder = null,Object? extra = null,}) {
   return _then(_UserPreferencesEntity(
 themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as String,colorSeries: null == colorSeries ? _self.colorSeries : colorSeries // ignore: cast_nullable_to_non_nullable
-as String,appIcon: null == appIcon ? _self.appIcon : appIcon // ignore: cast_nullable_to_non_nullable
 as String,fontSize: null == fontSize ? _self.fontSize : fontSize // ignore: cast_nullable_to_non_nullable
 as String,showSidebarCount: null == showSidebarCount ? _self.showSidebarCount : showSidebarCount // ignore: cast_nullable_to_non_nullable
 as bool,hideNote: null == hideNote ? _self.hideNote : hideNote // ignore: cast_nullable_to_non_nullable

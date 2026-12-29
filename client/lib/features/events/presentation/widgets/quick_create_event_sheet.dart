@@ -587,7 +587,7 @@ class _SchedulePanel extends StatelessWidget {
                 ),
             ],
           ),
-          AppSpacing.sm.vBox,
+          AppSpacing.md.vBox,
           Row(
             children: [
               Expanded(

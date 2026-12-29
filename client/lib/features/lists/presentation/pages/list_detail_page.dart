@@ -207,7 +207,7 @@ class _ListStandardView extends ConsumerWidget {
               count: completed.length,
               initiallyExpanded: false,
               children: [
-                for (final item in completed) ...[
+                for (final item in completed)
                   EventTile(
                     event: item,
                     list: list,
@@ -220,8 +220,6 @@ class _ListStandardView extends ConsumerWidget {
                         .toggleComplete(item),
                     onTap: () => EventDetailSheet.show(context, event: item),
                   ),
-                  AppSpacing.xs.vBox,
-                ],
               ],
             ),
         ],

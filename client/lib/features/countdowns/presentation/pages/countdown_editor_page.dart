@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import 'package:axes_client/core/extensions/context_extensions.dart';
 import 'package:axes_client/core/extensions/spacing_extensions.dart';
@@ -400,13 +399,13 @@ class _TimingCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Date'),
-            trailing: Text(DateFormat('MMM d, yyyy').format(targetDate)),
+          AxesDateRow(
+            label: 'Date',
+            date: targetDate,
             onTap: onPickDate,
           ),
           const Divider(),
+          AppSpacing.sm.vBox,
           DropdownButtonFormField<CountdownType>(
             initialValue: type,
             decoration: const InputDecoration(labelText: 'Type'),
@@ -432,7 +431,7 @@ class _TimingCard extends StatelessWidget {
               if (v != null) onTypeChanged(v);
             },
           ),
-          AppSpacing.md.vBox,
+          AppSpacing.lg.vBox,
           SegmentedButton<TimerMode>(
             segments: const [
               ButtonSegment(
@@ -447,7 +446,7 @@ class _TimingCard extends StatelessWidget {
             selected: {timerMode},
             onSelectionChanged: (sel) => onTimerModeChanged(sel.first),
           ),
-          AppSpacing.md.vBox,
+          AppSpacing.lg.vBox,
           DropdownButtonFormField<String?>(
             initialValue: _normalizeRepeat(repeatRule),
             decoration: const InputDecoration(labelText: 'Repeat'),
@@ -531,7 +530,7 @@ class _OptionsCard extends StatelessWidget {
             onChanged: onShowAgeChanged,
           ),
           const Divider(),
-          AppSpacing.xs.vBox,
+          AppSpacing.sm.vBox,
           DropdownButtonFormField<CountdownSmartListMode>(
             initialValue: smartListMode,
             decoration: const InputDecoration(labelText: 'Show in Smart List'),

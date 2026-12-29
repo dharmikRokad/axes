@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import 'package:axes_client/core/extensions/context_extensions.dart';
+import 'package:axes_client/core/extensions/spacing_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 
 /// Accessible 48dp touch-target swatch selector for hex colors.
@@ -122,6 +124,64 @@ class IconPickerGrid extends StatelessWidget {
           ),
         );
       }).toList(),
+    );
+  }
+}
+
+/// Accessible rounded date-picker row used inside editor cards.
+class AxesDateRow extends StatelessWidget {
+  const AxesDateRow({
+    super.key,
+    required this.label,
+    required this.date,
+    required this.onTap,
+  });
+
+  final String label;
+  final DateTime date;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final formatted = DateFormat('MMM d, yyyy').format(date);
+    return Semantics(
+      label: '$label: $formatted',
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.small),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.md,
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.event_outlined,
+                size: 20,
+                color: context.color.onSurfaceVariant,
+              ),
+              AppSpacing.md.hBox,
+              Expanded(
+                child: Text(label, style: context.text.bodyLarge),
+              ),
+              Text(
+                formatted,
+                style: context.text.bodyMedium?.copyWith(
+                  color: context.color.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              AppSpacing.xs.hBox,
+              Icon(
+                Icons.chevron_right_rounded,
+                color: context.color.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

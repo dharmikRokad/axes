@@ -8,7 +8,6 @@ abstract class UserPreferencesEntity with _$UserPreferencesEntity {
   const factory UserPreferencesEntity({
     @Default('system') String themeMode,
     @Default('default') String colorSeries,
-    @Default('default') String appIcon,
     @Default('default') String fontSize,
     @Default(true) bool showSidebarCount,
     @Default(false) bool hideNote,

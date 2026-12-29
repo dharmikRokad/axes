@@ -33,7 +33,8 @@ class CalendarPage extends ConsumerWidget {
     final focusDate = ref.watch(calendarFocusDateProvider);
     final options = ref.watch(calendarOptionsProvider);
     final feedAsync = ref.watch(calendarFeedProvider);
-    final lists = ref.watch(listsProvider).value ?? const <CalendarListEntity>[];
+    final lists =
+        ref.watch(listsProvider).value ?? const <CalendarListEntity>[];
     final listsById = {for (final l in lists) l.id: l};
     final prefs = ref.watch(
       settingsProvider.select((s) => s.value ?? const UserPreferencesEntity()),
@@ -47,14 +48,18 @@ class CalendarPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: AxesShellScope.leadingDrawerButton(context),
+        titleSpacing: AxesShellScope.maybeOf(context)?.hasDrawer == true
+            ? 0
+            : NavigationToolbar.kMiddleSpacing,
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Flexible(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              child: _PeriodTitleTodayButton(
+                title: title,
+                isToday: isToday,
+                onTapToday: () =>
+                    ref.read(calendarFocusDateProvider.notifier).goToday(),
               ),
             ),
             IconButton(
@@ -101,7 +106,7 @@ class CalendarPage extends ConsumerWidget {
           IconButton(
             tooltip: 'Calendar View Options',
             onPressed: () => _CalendarOptionsSheet.show(context),
-            icon: const Icon(Icons.tune_rounded),
+            icon: const Icon(Icons.more_vert),
           ),
         ],
       ),
@@ -115,29 +120,21 @@ class CalendarPage extends ConsumerWidget {
         child: const Icon(Icons.add_rounded),
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            if (!isToday) _TapToGoTodayBanner(focusDate: focusDate),
-            Expanded(
-              child: feedAsync.when(
-                loading: () => const AxesLoadingView(),
-                error: (error, _) => AxesErrorView(
-                  message: error.toString(),
-                  onRetry: () =>
-                      ref.read(calendarFeedProvider.notifier).refresh(),
-                ),
-                data: (feed) => _buildBodyForMode(
-                  ref: ref,
-                  mode: mode,
-                  focusDate: focusDate,
-                  feed: feed,
-                  listsById: listsById,
-                  prefs: prefs,
-                  options: options,
-                ),
-              ),
-            ),
-          ],
+        child: feedAsync.when(
+          loading: () => const AxesLoadingView(),
+          error: (error, _) => AxesErrorView(
+            message: error.toString(),
+            onRetry: () => ref.read(calendarFeedProvider.notifier).refresh(),
+          ),
+          data: (feed) => _buildBodyForMode(
+            ref: ref,
+            mode: mode,
+            focusDate: focusDate,
+            feed: feed,
+            listsById: listsById,
+            prefs: prefs,
+            options: options,
+          ),
         ),
       ),
     );
@@ -211,7 +208,11 @@ class CalendarPage extends ConsumerWidget {
     final day = focus.startOfDay;
     if (mode == CalendarViewMode.day) return [day];
     if (mode == CalendarViewMode.threeDay) {
-      return [day, day.add(const Duration(days: 1)), day.add(const Duration(days: 2))];
+      return [
+        day,
+        day.add(const Duration(days: 1)),
+        day.add(const Duration(days: 2)),
+      ];
     }
     final diff = (day.weekday - startWeekOn + 7) % 7;
     final weekStart = day.subtract(Duration(days: diff));
@@ -230,36 +231,62 @@ class CalendarPage extends ConsumerWidget {
   }
 }
 
-class _TapToGoTodayBanner extends ConsumerWidget {
-  const _TapToGoTodayBanner({required this.focusDate});
+class _PeriodTitleTodayButton extends StatelessWidget {
+  const _PeriodTitleTodayButton({
+    required this.title,
+    required this.isToday,
+    required this.onTapToday,
+  });
 
-  final DateTime focusDate;
+  final String title;
+  final bool isToday;
+  final VoidCallback onTapToday;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Container(
-      width: double.infinity,
-      color: context.color.primaryContainer.withValues(alpha: 0.45),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.xs,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              DateFormat('EEE, MMM d, yyyy').format(focusDate),
-              style: context.text.bodySmall?.copyWith(
-                fontWeight: FontWeight.w600,
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: isToday ? title : '$title, tap to go to today',
+      child: Tooltip(
+        message: isToday ? 'Viewing today' : 'Tap to go to today',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.small),
+          onTap: onTapToday,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: AppSizes.minTouchTarget,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: isToday
+                          ? null
+                          : TextStyle(color: context.color.primary),
+                    ),
+                  ),
+                  if (!isToday) ...[
+                    AppSpacing.xs.hBox,
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: context.color.primary,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ),
-          TextButton(
-            onPressed: () =>
-                ref.read(calendarFocusDateProvider.notifier).goToday(),
-            child: const Text('Tap to go today'),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -279,7 +306,8 @@ class _CalendarOptionsSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final options = ref.watch(calendarOptionsProvider);
     final optionsNotifier = ref.read(calendarOptionsProvider.notifier);
-    final lists = ref.watch(listsProvider).value ?? const <CalendarListEntity>[];
+    final lists =
+        ref.watch(listsProvider).value ?? const <CalendarListEntity>[];
     final selectedListIds = ref.watch(selectedListFilterProvider);
     final activeSet = selectedListIds.isEmpty
         ? lists.where((l) => l.showInCalendar).map((l) => l.id).toSet()

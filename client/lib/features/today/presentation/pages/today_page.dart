@@ -267,7 +267,7 @@ class _TodayContent extends ConsumerWidget {
               title: 'Habit',
               count: summary.habits.length,
               children: [
-                for (final habit in summary.habits) ...[
+                for (final habit in summary.habits)
                   HabitCard(
                     habit: habit,
                     onCardTap: () => context.push('/habits/${habit.id}'),
@@ -275,8 +275,6 @@ class _TodayContent extends ConsumerWidget {
                     onCheckLongPress: () =>
                         _openHabitDialog(context, ref, habit),
                   ),
-                  AppSpacing.xs.vBox,
-                ],
               ],
             ),
             AppSpacing.md.vBox,
@@ -286,14 +284,12 @@ class _TodayContent extends ConsumerWidget {
               title: 'Countdowns',
               count: summary.countdowns.length,
               children: [
-                for (final item in summary.countdowns) ...[
+                for (final item in summary.countdowns)
                   CountdownCard(
                     countdown: item,
                     onTap: () =>
                         context.push('/countdowns/${item.id}', extra: item),
                   ),
-                  AppSpacing.xs.vBox,
-                ],
               ],
             ),
             AppSpacing.md.vBox,
@@ -325,7 +321,7 @@ class _TodayContent extends ConsumerWidget {
     bool isOverdue = false,
   }) {
     return [
-      for (final event in items) ...[
+      for (final event in items)
         EventTile(
           event: event,
           list: listMap[event.listId],
@@ -338,8 +334,6 @@ class _TodayContent extends ConsumerWidget {
               ref.read(eventActionsProvider.notifier).toggleComplete(event),
           onTap: () => EventDetailSheet.show(context, event: event),
         ),
-        AppSpacing.xs.vBox,
-      ],
     ];
   }
 
@@ -446,13 +440,13 @@ class _TodayStatsStrip extends StatelessWidget {
           ),
         if (counts.habits > 0)
           _StatPill(
-            label: 'Habits',
+            label: counts.habits == 1 ? 'Habit' : 'Habits',
             count: counts.habits,
             color: context.appColors.streakAccent,
           ),
         if (counts.countdowns > 0)
           _StatPill(
-            label: 'Countdowns',
+            label: counts.countdowns == 1 ? 'Countdown' : 'Countdowns',
             count: counts.countdowns,
             color: context.appColors.success,
           ),

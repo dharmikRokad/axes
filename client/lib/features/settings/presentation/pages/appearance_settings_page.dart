@@ -9,21 +9,20 @@ import 'package:axes_client/core/widgets/axes_card.dart';
 import 'package:axes_client/features/auth/domain/entities/user_entity.dart';
 import 'package:axes_client/features/settings/presentation/providers/settings_provider.dart';
 
-/// Appearance settings with Theme, App Icons, and Display tabs.
+/// Appearance settings with Theme and Display tabs.
 class AppearanceSettingsPage extends StatelessWidget {
   const AppearanceSettingsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 3,
+      length: 2,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Appearance'),
           bottom: const TabBar(
             tabs: [
               Tab(text: 'Theme'),
-              Tab(text: 'App Icons'),
               Tab(text: 'Display'),
             ],
           ),
@@ -32,7 +31,6 @@ class AppearanceSettingsPage extends StatelessWidget {
           child: TabBarView(
             children: [
               _ThemeTab(),
-              _AppIconsTab(),
               _DisplayTab(),
             ],
           ),
@@ -275,67 +273,6 @@ class _SeasonTile extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _AppIconsTab extends ConsumerWidget {
-  const _AppIconsTab();
-
-  static const _icons = [
-    ('default', 'Classic Blue', Icons.event_available_rounded),
-    ('minimal', 'Minimal Check', Icons.check_circle_outline_rounded),
-    ('calendar', 'Calendar Grid', Icons.calendar_month_rounded),
-    ('streak', 'Habit Flame', Icons.local_fire_department_rounded),
-  ];
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final selected = ref.watch(
-      settingsProvider.select((s) => s.value?.appIcon ?? 'default'),
-    );
-
-    return GridView.builder(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 180,
-        mainAxisSpacing: AppSpacing.md,
-        crossAxisSpacing: AppSpacing.md,
-        childAspectRatio: 1.05,
-      ),
-      itemCount: _icons.length,
-      itemBuilder: (context, index) {
-        final (key, label, icon) = _icons[index];
-        final isSelected = selected == key;
-        return AxesCard(
-          onTap: () => ref.read(settingsProvider.notifier).updatePreferencePatch(
-            {'appIcon': key},
-            (c) => c.copyWith(appIcon: key),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 36,
-                color: isSelected
-                    ? context.color.primary
-                    : context.color.onSurfaceVariant,
-              ),
-              AppSpacing.sm.vBox,
-              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-              if (isSelected) ...[
-                AppSpacing.xs.vBox,
-                Icon(
-                  Icons.check_circle_rounded,
-                  size: 18,
-                  color: context.color.primary,
-                ),
-              ],
-            ],
-          ),
-        );
-      },
     );
   }
 }

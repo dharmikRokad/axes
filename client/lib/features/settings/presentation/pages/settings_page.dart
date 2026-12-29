@@ -38,7 +38,7 @@ class SettingsPage extends StatelessWidget {
                     subtitle: 'Theme, color series, display density',
                     onTap: () => context.push('/settings/appearance'),
                   ),
-                  const Divider(),
+                  const Divider(height: 1),
                   _SettingsNavTile(
                     icon: Icons.schedule_rounded,
                     title: 'Date & Time',

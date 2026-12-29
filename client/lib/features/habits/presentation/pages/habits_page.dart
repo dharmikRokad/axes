@@ -245,7 +245,7 @@ class _HabitSectionList extends ConsumerWidget {
             title: section,
             count: items.length,
             children: [
-              for (final habit in items) ...[
+              for (final habit in items)
                 HabitCard(
                   habit: habit,
                   onCardTap: () => context.push('/habits/${habit.id}'),
@@ -253,8 +253,6 @@ class _HabitSectionList extends ConsumerWidget {
                   onCheckLongPress: () =>
                       _openGoalDialog(context, ref, habit),
                 ),
-                AppSpacing.xs.vBox,
-              ],
             ],
           );
         },

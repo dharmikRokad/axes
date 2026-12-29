@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:axes_client/core/extensions/context_extensions.dart';
+import 'package:axes_client/core/extensions/spacing_extensions.dart';
 import 'package:axes_client/core/extensions/widget_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 
@@ -66,13 +67,19 @@ class _AxesCollapsibleSectionState extends State<AxesCollapsibleSection> {
 
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppRadius.card);
     return AxesCard(
       padding: EdgeInsets.zero,
+      backgroundColor: context.appColors.subtleSurface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.card),
+            borderRadius: _expanded && widget.children.isNotEmpty
+                ? const BorderRadius.vertical(
+                    top: Radius.circular(AppRadius.card),
+                  )
+                : radius,
             onTap: () => setState(() => _expanded = !_expanded),
             child: Row(
               children: [
@@ -105,11 +112,26 @@ class _AxesCollapsibleSectionState extends State<AxesCollapsibleSection> {
           AnimatedSize(
             duration: AppDurations.normal,
             curve: Curves.easeOutCubic,
-            child: _expanded
+            child: _expanded && widget.children.isNotEmpty
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: widget.children,
-                  ).paddingOnly(bottom: AppSpacing.sm)
+                    children: [
+                      const Divider(height: 1),
+                      Padding(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (var i = 0; i < widget.children.length; i++) ...[
+                              widget.children[i],
+                              if (i < widget.children.length - 1)
+                                AppSpacing.sm.vBox,
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  )
                 : const SizedBox.shrink(),
           ),
         ],

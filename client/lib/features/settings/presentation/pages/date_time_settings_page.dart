@@ -54,7 +54,7 @@ class DateTimeSettingsPage extends ConsumerWidget {
                       (c) => c.copyWith(timeFormat: v),
                     ),
                   ),
-                  const Divider(),
+                  const Divider(height: 1),
                   _ChoiceRow(
                     title: 'Start Week on',
                     value: prefs.startWeekOn,
@@ -90,7 +90,7 @@ class DateTimeSettingsPage extends ConsumerWidget {
                       (c) => c.copyWith(additionalCalendar: v),
                     ),
                   ),
-                  const Divider(),
+                  const Divider(height: 1),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Show Week Numbers (W)'),
@@ -120,7 +120,7 @@ class DateTimeSettingsPage extends ConsumerWidget {
                     ),
                   ),
                   if (prefs.timeZoneEnabled) ...[
-                    const Divider(),
+                    const Divider(height: 1),
                     _ChoiceRow(
                       title: 'Default Time Zone',
                       value: _timezones.contains(timezone) ? timezone : 'UTC',

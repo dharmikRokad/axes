@@ -170,7 +170,13 @@ abstract final class AppTheme {
       dividerTheme: DividerThemeData(
         color: appColors.cardBorder,
         thickness: 1,
-        space: 1,
+        space: AppSpacing.lg,
+      ),
+      listTileTheme: ListTileThemeData(
+        tileColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.small),
+        ),
       ),
     );
   }

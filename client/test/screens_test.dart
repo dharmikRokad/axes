@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:intl/intl.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:axes_client/core/theme/app_theme.dart';
@@ -17,6 +18,7 @@ import 'package:axes_client/features/calendar/presentation/pages/calendar_page.d
 import 'package:axes_client/features/calendar/presentation/providers/calendar_provider.dart';
 import 'package:axes_client/features/countdowns/domain/entities/countdown_entity.dart';
 import 'package:axes_client/features/countdowns/domain/usecases/countdown_usecases.dart';
+import 'package:axes_client/features/countdowns/presentation/pages/countdown_editor_page.dart';
 import 'package:axes_client/features/countdowns/presentation/pages/countdowns_page.dart';
 import 'package:axes_client/features/countdowns/presentation/providers/countdowns_provider.dart';
 import 'package:axes_client/features/events/domain/entities/event_entity.dart';
@@ -28,6 +30,7 @@ import 'package:axes_client/features/lists/domain/entities/calendar_list_entity.
 import 'package:axes_client/features/lists/domain/usecases/list_usecases.dart';
 import 'package:axes_client/features/lists/presentation/providers/lists_provider.dart';
 import 'package:axes_client/features/settings/domain/usecases/settings_usecases.dart';
+import 'package:axes_client/features/settings/presentation/pages/appearance_settings_page.dart';
 import 'package:axes_client/features/settings/presentation/providers/settings_provider.dart';
 import 'package:axes_client/features/today/domain/entities/today_summary_entity.dart';
 import 'package:axes_client/features/today/domain/repositories/today_repository.dart';
@@ -347,5 +350,129 @@ void main() {
     expect(find.text('Month'), findsOneWidget);
     expect(find.text('Team Sync'), findsOneWidget);
     expect(find.text('Read'), findsOneWidget);
+    expect(find.text('Tap to go today'), findsNothing);
+    expect(
+      find.text('${DateFormat('MMM').format(DateTime(now.year, now.month, 1))} 1'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets(
+      'CalendarPage removes Tap to go today bar and jumps to today on title tap',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final now = DateTime.now();
+    final todayMonthTitle = DateFormat('MMM yyyy').format(now);
+    final prevMonth = DateTime(now.year, now.month - 1, 1);
+    final prevMonthTitle = DateFormat('MMM yyyy').format(prevMonth);
+
+    final getCurrent = _MockGetCurrentUserUseCase();
+    final getCached = _MockGetCachedPreferencesUseCase();
+    final getLists = _MockGetListsUseCase();
+    final getFeed = _MockGetCalendarFeedUseCase();
+
+    when(() => getCurrent(any())).thenAnswer((_) async => right(testUser));
+    when(() => getCached(any()))
+        .thenAnswer((_) async => right(const UserPreferencesEntity()));
+    when(() => getLists(any())).thenAnswer((_) async => right(const []));
+    when(() => getFeed(any())).thenAnswer(
+      (_) async => right(
+        CalendarFeedEntity(
+          from: DateTime(now.year, now.month - 2, 1),
+          to: DateTime(now.year, now.month + 2, 0),
+          events: [
+            EventEntity(
+              id: 'e-mobile-1',
+              ownerId: 'u1',
+              listId: 'l1',
+              title: 'Mobile Sync',
+              type: EventType.event,
+              startDateTime: DateTime(now.year, now.month, now.day, 18, 45),
+              hasTime: true,
+            ),
+            EventEntity(
+              id: 'e-mobile-2',
+              ownerId: 'u1',
+              listId: 'l1',
+              title: 'Evening Errand',
+              type: EventType.task,
+              startDateTime: DateTime(now.year, now.month, now.day, 19, 30),
+              hasTime: true,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(
+      wrap(
+        const CalendarPage(),
+        [
+          getCurrentUserUseCaseProvider.overrideWithValue(getCurrent),
+          getCachedPreferencesUseCaseProvider.overrideWithValue(getCached),
+          getListsUseCaseProvider.overrideWithValue(getLists),
+          getCalendarFeedUseCaseProvider.overrideWithValue(getFeed),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(todayMonthTitle), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Previous period'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(prevMonthTitle), findsOneWidget);
+    expect(find.text('Tap to go today'), findsNothing);
+
+    await tester.tap(find.text(prevMonthTitle));
+    await tester.pumpAndSettle();
+
+    expect(find.text(todayMonthTitle), findsOneWidget);
+  });
+
+  testWidgets('CountdownEditorPage renders spaced Date row and dropdowns', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(
+        const CountdownEditorPage(initialType: CountdownType.birthday),
+        const [],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Date'), findsOneWidget);
+    expect(find.text('Type'), findsOneWidget);
+    expect(find.text('Birthday'), findsOneWidget);
+  });
+
+  testWidgets('AppearanceSettingsPage shows only Theme and Display tabs', (
+    tester,
+  ) async {
+    final getCurrent = _MockGetCurrentUserUseCase();
+    final getCached = _MockGetCachedPreferencesUseCase();
+    when(() => getCurrent(any())).thenAnswer((_) async => right(null));
+    when(() => getCached(any()))
+        .thenAnswer((_) async => right(const UserPreferencesEntity()));
+
+    await tester.pumpWidget(
+      wrap(
+        const AppearanceSettingsPage(),
+        [
+          getCurrentUserUseCaseProvider.overrideWithValue(getCurrent),
+          getCachedPreferencesUseCaseProvider.overrideWithValue(getCached),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Theme'), findsOneWidget);
+    expect(find.text('Display'), findsOneWidget);
+    expect(find.text('App Icons'), findsNothing);
   });
 }

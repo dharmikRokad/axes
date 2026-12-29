@@ -12,7 +12,6 @@ abstract class UserPreferencesModel with _$UserPreferencesModel {
   const factory UserPreferencesModel({
     @Default('system') String themeMode,
     @Default('default') String colorSeries,
-    @Default('default') String appIcon,
     @Default('default') String fontSize,
     @Default(true) bool showSidebarCount,
     @Default(false) bool hideNote,
@@ -35,7 +34,6 @@ abstract class UserPreferencesModel with _$UserPreferencesModel {
     return UserPreferencesModel(
       themeMode: entity.themeMode,
       colorSeries: entity.colorSeries,
-      appIcon: entity.appIcon,
       fontSize: entity.fontSize,
       showSidebarCount: entity.showSidebarCount,
       hideNote: entity.hideNote,
@@ -55,7 +53,6 @@ abstract class UserPreferencesModel with _$UserPreferencesModel {
     return UserPreferencesEntity(
       themeMode: themeMode,
       colorSeries: colorSeries,
-      appIcon: appIcon,
       fontSize: fontSize,
       showSidebarCount: showSidebarCount,
       hideNote: hideNote,

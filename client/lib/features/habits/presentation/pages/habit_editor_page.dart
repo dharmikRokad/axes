@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import 'package:axes_client/core/extensions/context_extensions.dart';
 import 'package:axes_client/core/extensions/spacing_extensions.dart';
@@ -568,7 +567,7 @@ class _GoalSection extends StatelessWidget {
             onSelectionChanged: (sel) => onGoalTypeChanged(sel.first),
           ),
           if (goalType == HabitGoalType.reachAmount) ...[
-            AppSpacing.md.vBox,
+            AppSpacing.lg.vBox,
             Row(
               children: [
                 Expanded(
@@ -595,7 +594,7 @@ class _GoalSection extends StatelessWidget {
                 ),
               ],
             ),
-            AppSpacing.md.vBox,
+            AppSpacing.lg.vBox,
             Row(
               children: [
                 Expanded(
@@ -671,10 +670,9 @@ class _ScheduleAndSectionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Start Date'),
-            trailing: Text(DateFormat('MMM d, yyyy').format(startDate)),
+          AxesDateRow(
+            label: 'Start Date',
+            date: startDate,
             onTap: onPickStartDate,
           ),
           const Divider(),
@@ -685,7 +683,7 @@ class _ScheduleAndSectionCard extends StatelessWidget {
             onChanged: onToggleForever,
           ),
           if (!forever) ...[
-            AppSpacing.xs.vBox,
+            AppSpacing.md.vBox,
             TextFormField(
               controller: goalDaysController,
               keyboardType: TextInputType.number,
@@ -694,6 +692,7 @@ class _ScheduleAndSectionCard extends StatelessWidget {
                 hintText: 'e.g. 21, 66, 100',
               ),
             ),
+            AppSpacing.xs.vBox,
           ],
           const Divider(),
           AppSpacing.sm.vBox,
