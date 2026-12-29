@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:axes_client/core/theme/app_theme.dart';
+import 'package:axes_client/main.dart' as app_main;
 import 'package:axes_client/core/usecases/usecase.dart';
 import 'package:axes_client/features/auth/domain/entities/user_entity.dart';
 import 'package:axes_client/features/auth/domain/usecases/auth_usecases.dart';
@@ -33,6 +36,7 @@ import 'package:axes_client/features/lists/presentation/providers/lists_provider
 import 'package:axes_client/features/settings/domain/usecases/settings_usecases.dart';
 import 'package:axes_client/features/settings/presentation/pages/appearance_settings_page.dart';
 import 'package:axes_client/features/settings/presentation/providers/settings_provider.dart';
+import 'package:axes_client/features/shell/presentation/pages/app_shell_page.dart';
 import 'package:axes_client/features/today/domain/entities/today_summary_entity.dart';
 import 'package:axes_client/features/today/domain/repositories/today_repository.dart';
 import 'package:axes_client/features/today/domain/usecases/get_today_summary_usecase.dart';
@@ -527,5 +531,190 @@ void main() {
 
     expect(find.text('AM'), findsNothing);
     expect(find.text('PM'), findsNothing);
+  });
+
+  testWidgets('AppShellPage renders floating bottom pill bar and quick-add CTA on mobile', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final getCurrent = _MockGetCurrentUserUseCase();
+    final getCached = _MockGetCachedPreferencesUseCase();
+    final getLists = _MockGetListsUseCase();
+    final getToday = _MockGetTodaySummaryUseCase();
+    final getFeed = _MockGetCalendarFeedUseCase();
+
+    when(() => getCurrent(any())).thenAnswer((_) async => right(testUser));
+    when(() => getCached(any()))
+        .thenAnswer((_) async => right(const UserPreferencesEntity()));
+    when(() => getLists(any())).thenAnswer((_) async => right(const []));
+    when(() => getToday(any())).thenAnswer(
+      (_) async => right(const TodaySummaryEntity(date: '2026-12-29')),
+    );
+    when(() => getFeed(any())).thenAnswer(
+      (_) async => right(
+        CalendarFeedEntity(
+          from: DateTime(2026, 12, 1),
+          to: DateTime(2026, 12, 31),
+        ),
+      ),
+    );
+
+    final router = GoRouter(
+      initialLocation: '/today',
+      routes: [
+        ShellRoute(
+          builder: (_, _, child) => AppShellPage(child: child),
+          routes: [
+            GoRoute(path: '/today', builder: (_, _) => const TodayPage()),
+            GoRoute(path: '/calendar', builder: (_, _) => const CalendarPage()),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          getCurrentUserUseCaseProvider.overrideWithValue(getCurrent),
+          getCachedPreferencesUseCaseProvider.overrideWithValue(getCached),
+          getListsUseCaseProvider.overrideWithValue(getLists),
+          getTodaySummaryUseCaseProvider.overrideWithValue(getToday),
+          getCalendarFeedUseCaseProvider.overrideWithValue(getFeed),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.buildTheme(
+            brightness: Brightness.light,
+            colorSeriesKey: 'default',
+          ),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(FloatingActionButton), findsNothing);
+    expect(find.byTooltip('Quick Add'), findsOneWidget);
+    expect(find.byIcon(Icons.calendar_month_outlined), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.calendar_month_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Schedule Event'), findsOneWidget);
+  });
+
+  test('resolvePreferredOrientations restricts mobile handsets to portrait only', () {
+    expect(
+      app_main.resolvePreferredOrientations(
+        isWeb: false,
+        platform: TargetPlatform.android,
+        shortestLogicalSide: 390,
+      ),
+      [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown],
+    );
+    expect(
+      app_main.resolvePreferredOrientations(
+        isWeb: false,
+        platform: TargetPlatform.iOS,
+        shortestLogicalSide: 414,
+      ),
+      [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown],
+    );
+    expect(
+      app_main.resolvePreferredOrientations(
+        isWeb: false,
+        platform: TargetPlatform.android,
+        shortestLogicalSide: 768,
+      ),
+      DeviceOrientation.values,
+    );
+    expect(
+      app_main.resolvePreferredOrientations(
+        isWeb: false,
+        platform: TargetPlatform.windows,
+        shortestLogicalSide: 390,
+      ),
+      isNull,
+    );
+  });
+
+  testWidgets('AppShellPage renders floating pill rail and quick-add CTA on wide/web', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final getCurrent = _MockGetCurrentUserUseCase();
+    final getCached = _MockGetCachedPreferencesUseCase();
+    final getLists = _MockGetListsUseCase();
+    final getToday = _MockGetTodaySummaryUseCase();
+    final getFeed = _MockGetCalendarFeedUseCase();
+
+    when(() => getCurrent(any())).thenAnswer((_) async => right(testUser));
+    when(() => getCached(any()))
+        .thenAnswer((_) async => right(const UserPreferencesEntity()));
+    when(() => getLists(any())).thenAnswer((_) async => right(const []));
+    when(() => getToday(any())).thenAnswer(
+      (_) async => right(const TodaySummaryEntity(date: '2026-12-29')),
+    );
+    when(() => getFeed(any())).thenAnswer(
+      (_) async => right(
+        CalendarFeedEntity(
+          from: DateTime(2026, 12, 1),
+          to: DateTime(2026, 12, 31),
+        ),
+      ),
+    );
+
+    final router = GoRouter(
+      initialLocation: '/today',
+      routes: [
+        ShellRoute(
+          builder: (_, _, child) => AppShellPage(child: child),
+          routes: [
+            GoRoute(path: '/today', builder: (_, _) => const TodayPage()),
+            GoRoute(path: '/calendar', builder: (_, _) => const CalendarPage()),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          getCurrentUserUseCaseProvider.overrideWithValue(getCurrent),
+          getCachedPreferencesUseCaseProvider.overrideWithValue(getCached),
+          getListsUseCaseProvider.overrideWithValue(getLists),
+          getTodaySummaryUseCaseProvider.overrideWithValue(getToday),
+          getCalendarFeedUseCaseProvider.overrideWithValue(getFeed),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.buildTheme(
+            brightness: Brightness.light,
+            colorSeriesKey: 'default',
+          ),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Collapse Lists'), findsOneWidget);
+    expect(find.byTooltip('Quick Add'), findsOneWidget);
+    expect(find.byTooltip('Dark mode'), findsNothing);
+    expect(find.byTooltip('Light mode'), findsNothing);
+    expect(find.byType(FloatingActionButton), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.calendar_month_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Schedule Event'), findsOneWidget);
   });
 }

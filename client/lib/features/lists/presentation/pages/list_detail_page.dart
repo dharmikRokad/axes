@@ -99,14 +99,16 @@ class _ListDetailPageState extends ConsumerState<ListDetailPage> {
             ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Add item to ${list.name}',
-        onPressed: () => QuickCreateEventSheet.show(
-          context,
-          initialListId: list.id,
-        ),
-        child: const Icon(Icons.add_rounded),
-      ),
+      floatingActionButton: AxesShellScope.showPageFab(context)
+          ? FloatingActionButton(
+              tooltip: 'Add item to ${list.name}',
+              onPressed: () => QuickCreateEventSheet.show(
+                context,
+                initialListId: list.id,
+              ),
+              child: const Icon(Icons.add_rounded),
+            )
+          : null,
       body: SafeArea(
         child: eventsAsync.when(
           loading: () => const AxesLoadingView(),

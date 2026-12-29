@@ -25,11 +25,13 @@ class CountdownsPage extends ConsumerWidget {
         leading: AxesShellScope.leadingDrawerButton(context),
         title: const Text('Countdowns'),
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Add Countdown',
-        onPressed: () => _showCreateTypePicker(context),
-        child: const Icon(Icons.add_rounded),
-      ),
+      floatingActionButton: AxesShellScope.showPageFab(context)
+          ? FloatingActionButton(
+              tooltip: 'Add Countdown',
+              onPressed: () => CountdownsPage.showCreateTypePicker(context),
+              child: const Icon(Icons.add_rounded),
+            )
+          : null,
       body: SafeArea(
         child: Column(
           children: [
@@ -53,7 +55,8 @@ class CountdownsPage extends ConsumerWidget {
                       subtitle:
                           'Track upcoming birthdays, anniversaries, holidays, or days since milestones.',
                       actionLabel: 'Add Countdown',
-                      onAction: () => _showCreateTypePicker(context),
+                      onAction: () =>
+                          CountdownsPage.showCreateTypePicker(context),
                     );
                   }
                   return RefreshIndicator(
@@ -89,7 +92,7 @@ class CountdownsPage extends ConsumerWidget {
     );
   }
 
-  Future<void> _showCreateTypePicker(BuildContext context) async {
+  static Future<void> showCreateTypePicker(BuildContext context) async {
     final selected = await showModalBottomSheet<CountdownType>(
       context: context,
       builder: (ctx) => SafeArea(

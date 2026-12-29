@@ -61,11 +61,13 @@ class TodayPage extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Quick Add',
-        onPressed: () => _showQuickAddMenu(context, selectedDate),
-        child: const Icon(Icons.add_rounded),
-      ),
+      floatingActionButton: AxesShellScope.showPageFab(context)
+          ? FloatingActionButton(
+              tooltip: 'Quick Add',
+              onPressed: () => TodayPage.showQuickAddSheet(context, selectedDate),
+              child: const Icon(Icons.add_rounded),
+            )
+          : null,
       body: SafeArea(
         child: summaryAsync.when(
           loading: () => const AxesLoadingView(),
@@ -98,7 +100,7 @@ class TodayPage extends ConsumerWidget {
     }
   }
 
-  Future<void> _showQuickAddMenu(
+  static Future<void> showQuickAddSheet(
     BuildContext context,
     DateTime selectedDate,
   ) async {

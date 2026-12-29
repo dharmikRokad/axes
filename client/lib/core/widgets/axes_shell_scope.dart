@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 
-/// Exposes drawer-opening capabilities from [AppShellPage] to root pages
-/// that define their own nested [Scaffold] and [AppBar].
+/// Exposes drawer-opening and floating-dock state from [AppShellPage] to root
+/// pages that define their own nested [Scaffold] and [AppBar].
 class AxesShellScope extends InheritedWidget {
   const AxesShellScope({
     super.key,
     required this.hasDrawer,
     required this.openDrawer,
+    this.hasFloatingNavCta = false,
     required super.child,
   });
 
   final bool hasDrawer;
   final VoidCallback openDrawer;
+  final bool hasFloatingNavCta;
 
   static AxesShellScope? maybeOf(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<AxesShellScope>();
@@ -29,7 +31,13 @@ class AxesShellScope extends InheritedWidget {
     );
   }
 
+  /// Returns `false` when the mobile shell already renders a floating quick-add
+  /// CTA next to the bottom dock so child pages avoid duplicate FABs.
+  static bool showPageFab(BuildContext context) =>
+      !(maybeOf(context)?.hasFloatingNavCta ?? false);
+
   @override
   bool updateShouldNotify(covariant AxesShellScope oldWidget) =>
-      hasDrawer != oldWidget.hasDrawer;
+      hasDrawer != oldWidget.hasDrawer ||
+      hasFloatingNavCta != oldWidget.hasFloatingNavCta;
 }

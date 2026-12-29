@@ -110,15 +110,17 @@ class CalendarPage extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Schedule Event or Task',
-        onPressed: () => QuickCreateEventSheet.show(
-          context,
-          initialType: EventType.event,
-          initialDate: focusDate,
-        ),
-        child: const Icon(Icons.add_rounded),
-      ),
+      floatingActionButton: AxesShellScope.showPageFab(context)
+          ? FloatingActionButton(
+              tooltip: 'Schedule Event or Task',
+              onPressed: () => QuickCreateEventSheet.show(
+                context,
+                initialType: EventType.event,
+                initialDate: focusDate,
+              ),
+              child: const Icon(Icons.add_rounded),
+            )
+          : null,
       body: SafeArea(
         child: feedAsync.when(
           loading: () => const AxesLoadingView(),

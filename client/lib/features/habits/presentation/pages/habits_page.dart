@@ -58,11 +58,13 @@ class HabitsPage extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'New Habit',
-        onPressed: () => context.push('/habits/new'),
-        child: const Icon(Icons.add_rounded),
-      ),
+      floatingActionButton: AxesShellScope.showPageFab(context)
+          ? FloatingActionButton(
+              tooltip: 'New Habit',
+              onPressed: () => context.push('/habits/new'),
+              child: const Icon(Icons.add_rounded),
+            )
+          : null,
       body: SafeArea(
         child: Column(
           children: [
