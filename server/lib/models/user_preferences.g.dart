@@ -10,7 +10,6 @@ _UserPreferences _$UserPreferencesFromJson(Map<String, dynamic> json) =>
     _UserPreferences(
       themeMode: json['themeMode'] as String? ?? 'system',
       colorSeries: json['colorSeries'] as String? ?? 'default',
-      appIcon: json['appIcon'] as String? ?? 'default',
       fontSize: json['fontSize'] as String? ?? 'default',
       showSidebarCount: json['showSidebarCount'] as bool? ?? true,
       hideNote: json['hideNote'] as bool? ?? false,
@@ -32,7 +31,6 @@ Map<String, dynamic> _$UserPreferencesToJson(_UserPreferences instance) =>
     <String, dynamic>{
       'themeMode': instance.themeMode,
       'colorSeries': instance.colorSeries,
-      'appIcon': instance.appIcon,
       'fontSize': instance.fontSize,
       'showSidebarCount': instance.showSidebarCount,
       'hideNote': instance.hideNote,

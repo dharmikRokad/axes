@@ -16,7 +16,6 @@ T _$identity<T>(T value) => value;
 mixin _$UserPreferences {
   String get themeMode;
   String get colorSeries;
-  String get appIcon;
   String get fontSize;
   bool get showSidebarCount;
   bool get hideNote;
@@ -50,7 +49,6 @@ mixin _$UserPreferences {
                 other.themeMode == themeMode) &&
             (identical(other.colorSeries, colorSeries) ||
                 other.colorSeries == colorSeries) &&
-            (identical(other.appIcon, appIcon) || other.appIcon == appIcon) &&
             (identical(other.fontSize, fontSize) ||
                 other.fontSize == fontSize) &&
             (identical(other.showSidebarCount, showSidebarCount) ||
@@ -82,7 +80,6 @@ mixin _$UserPreferences {
       runtimeType,
       themeMode,
       colorSeries,
-      appIcon,
       fontSize,
       showSidebarCount,
       hideNote,
@@ -98,7 +95,7 @@ mixin _$UserPreferences {
 
   @override
   String toString() {
-    return 'UserPreferences(themeMode: $themeMode, colorSeries: $colorSeries, appIcon: $appIcon, fontSize: $fontSize, showSidebarCount: $showSidebarCount, hideNote: $hideNote, showListColor: $showListColor, completedTaskStyle: $completedTaskStyle, timeFormat: $timeFormat, startWeekOn: $startWeekOn, additionalCalendar: $additionalCalendar, showWeekNumbers: $showWeekNumbers, timeZoneEnabled: $timeZoneEnabled, tabBarOrder: $tabBarOrder, extra: $extra)';
+    return 'UserPreferences(themeMode: $themeMode, colorSeries: $colorSeries, fontSize: $fontSize, showSidebarCount: $showSidebarCount, hideNote: $hideNote, showListColor: $showListColor, completedTaskStyle: $completedTaskStyle, timeFormat: $timeFormat, startWeekOn: $startWeekOn, additionalCalendar: $additionalCalendar, showWeekNumbers: $showWeekNumbers, timeZoneEnabled: $timeZoneEnabled, tabBarOrder: $tabBarOrder, extra: $extra)';
   }
 }
 
@@ -111,7 +108,6 @@ abstract mixin class $UserPreferencesCopyWith<$Res> {
   $Res call(
       {String themeMode,
       String colorSeries,
-      String appIcon,
       String fontSize,
       bool showSidebarCount,
       bool hideNote,
@@ -141,7 +137,6 @@ class _$UserPreferencesCopyWithImpl<$Res>
   $Res call({
     Object? themeMode = null,
     Object? colorSeries = null,
-    Object? appIcon = null,
     Object? fontSize = null,
     Object? showSidebarCount = null,
     Object? hideNote = null,
@@ -163,10 +158,6 @@ class _$UserPreferencesCopyWithImpl<$Res>
       colorSeries: null == colorSeries
           ? _self.colorSeries
           : colorSeries // ignore: cast_nullable_to_non_nullable
-              as String,
-      appIcon: null == appIcon
-          ? _self.appIcon
-          : appIcon // ignore: cast_nullable_to_non_nullable
               as String,
       fontSize: null == fontSize
           ? _self.fontSize
@@ -316,7 +307,6 @@ extension UserPreferencesPatterns on UserPreferences {
     TResult Function(
             String themeMode,
             String colorSeries,
-            String appIcon,
             String fontSize,
             bool showSidebarCount,
             bool hideNote,
@@ -338,7 +328,6 @@ extension UserPreferencesPatterns on UserPreferences {
         return $default(
             _that.themeMode,
             _that.colorSeries,
-            _that.appIcon,
             _that.fontSize,
             _that.showSidebarCount,
             _that.hideNote,
@@ -374,7 +363,6 @@ extension UserPreferencesPatterns on UserPreferences {
     TResult Function(
             String themeMode,
             String colorSeries,
-            String appIcon,
             String fontSize,
             bool showSidebarCount,
             bool hideNote,
@@ -395,7 +383,6 @@ extension UserPreferencesPatterns on UserPreferences {
         return $default(
             _that.themeMode,
             _that.colorSeries,
-            _that.appIcon,
             _that.fontSize,
             _that.showSidebarCount,
             _that.hideNote,
@@ -430,7 +417,6 @@ extension UserPreferencesPatterns on UserPreferences {
     TResult? Function(
             String themeMode,
             String colorSeries,
-            String appIcon,
             String fontSize,
             bool showSidebarCount,
             bool hideNote,
@@ -451,7 +437,6 @@ extension UserPreferencesPatterns on UserPreferences {
         return $default(
             _that.themeMode,
             _that.colorSeries,
-            _that.appIcon,
             _that.fontSize,
             _that.showSidebarCount,
             _that.hideNote,
@@ -476,7 +461,6 @@ class _UserPreferences implements UserPreferences {
   const _UserPreferences(
       {this.themeMode = 'system',
       this.colorSeries = 'default',
-      this.appIcon = 'default',
       this.fontSize = 'default',
       this.showSidebarCount = true,
       this.hideNote = false,
@@ -506,9 +490,6 @@ class _UserPreferences implements UserPreferences {
   @override
   @JsonKey()
   final String colorSeries;
-  @override
-  @JsonKey()
-  final String appIcon;
   @override
   @JsonKey()
   final String fontSize;
@@ -581,7 +562,6 @@ class _UserPreferences implements UserPreferences {
                 other.themeMode == themeMode) &&
             (identical(other.colorSeries, colorSeries) ||
                 other.colorSeries == colorSeries) &&
-            (identical(other.appIcon, appIcon) || other.appIcon == appIcon) &&
             (identical(other.fontSize, fontSize) ||
                 other.fontSize == fontSize) &&
             (identical(other.showSidebarCount, showSidebarCount) ||
@@ -613,7 +593,6 @@ class _UserPreferences implements UserPreferences {
       runtimeType,
       themeMode,
       colorSeries,
-      appIcon,
       fontSize,
       showSidebarCount,
       hideNote,
@@ -629,7 +608,7 @@ class _UserPreferences implements UserPreferences {
 
   @override
   String toString() {
-    return 'UserPreferences(themeMode: $themeMode, colorSeries: $colorSeries, appIcon: $appIcon, fontSize: $fontSize, showSidebarCount: $showSidebarCount, hideNote: $hideNote, showListColor: $showListColor, completedTaskStyle: $completedTaskStyle, timeFormat: $timeFormat, startWeekOn: $startWeekOn, additionalCalendar: $additionalCalendar, showWeekNumbers: $showWeekNumbers, timeZoneEnabled: $timeZoneEnabled, tabBarOrder: $tabBarOrder, extra: $extra)';
+    return 'UserPreferences(themeMode: $themeMode, colorSeries: $colorSeries, fontSize: $fontSize, showSidebarCount: $showSidebarCount, hideNote: $hideNote, showListColor: $showListColor, completedTaskStyle: $completedTaskStyle, timeFormat: $timeFormat, startWeekOn: $startWeekOn, additionalCalendar: $additionalCalendar, showWeekNumbers: $showWeekNumbers, timeZoneEnabled: $timeZoneEnabled, tabBarOrder: $tabBarOrder, extra: $extra)';
   }
 }
 
@@ -644,7 +623,6 @@ abstract mixin class _$UserPreferencesCopyWith<$Res>
   $Res call(
       {String themeMode,
       String colorSeries,
-      String appIcon,
       String fontSize,
       bool showSidebarCount,
       bool hideNote,
@@ -674,7 +652,6 @@ class __$UserPreferencesCopyWithImpl<$Res>
   $Res call({
     Object? themeMode = null,
     Object? colorSeries = null,
-    Object? appIcon = null,
     Object? fontSize = null,
     Object? showSidebarCount = null,
     Object? hideNote = null,
@@ -696,10 +673,6 @@ class __$UserPreferencesCopyWithImpl<$Res>
       colorSeries: null == colorSeries
           ? _self.colorSeries
           : colorSeries // ignore: cast_nullable_to_non_nullable
-              as String,
-      appIcon: null == appIcon
-          ? _self.appIcon
-          : appIcon // ignore: cast_nullable_to_non_nullable
               as String,
       fontSize: null == fontSize
           ? _self.fontSize
