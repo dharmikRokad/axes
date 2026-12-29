@@ -18,7 +18,7 @@ mixin _$RecurrenceRule {
   int get interval;
   int? get count;
   DateTime? get until;
-  List<int> get byWeekDay; // 0 = Sunday, 6 = Saturday
+  List<int> get byWeekDay;
   List<int> get byMonthDay;
   List<int> get byMonth;
 
@@ -357,9 +357,7 @@ class _RecurrenceRule implements RecurrenceRule {
     return EqualUnmodifiableListView(_byWeekDay);
   }
 
-// 0 = Sunday, 6 = Saturday
   final List<int> _byMonthDay;
-// 0 = Sunday, 6 = Saturday
   @override
   @JsonKey()
   List<int> get byMonthDay {

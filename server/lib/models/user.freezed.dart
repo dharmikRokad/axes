@@ -18,9 +18,12 @@ mixin _$User {
   String get id;
   String get email;
   String get passwordHash;
-  String get timezone;
-  Map<String, dynamic> get preferences;
   DateTime get createdAt;
+  String get name;
+  String? get avatarUrl;
+  String get timezone;
+  UserPreferences get preferences;
+  DateTime? get updatedAt;
 
   /// Create a copy of User
   /// with the given fields replaced by the non-null parameter values.
@@ -41,22 +44,27 @@ mixin _$User {
             (identical(other.email, email) || other.email == email) &&
             (identical(other.passwordHash, passwordHash) ||
                 other.passwordHash == passwordHash) &&
+            (identical(other.createdAt, createdAt) ||
+                other.createdAt == createdAt) &&
+            (identical(other.name, name) || other.name == name) &&
+            (identical(other.avatarUrl, avatarUrl) ||
+                other.avatarUrl == avatarUrl) &&
             (identical(other.timezone, timezone) ||
                 other.timezone == timezone) &&
-            const DeepCollectionEquality()
-                .equals(other.preferences, preferences) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt));
+            (identical(other.preferences, preferences) ||
+                other.preferences == preferences) &&
+            (identical(other.updatedAt, updatedAt) ||
+                other.updatedAt == updatedAt));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, id, email, passwordHash,
-      timezone, const DeepCollectionEquality().hash(preferences), createdAt);
+      createdAt, name, avatarUrl, timezone, preferences, updatedAt);
 
   @override
   String toString() {
-    return 'User(id: $id, email: $email, passwordHash: $passwordHash, timezone: $timezone, preferences: $preferences, createdAt: $createdAt)';
+    return 'User(id: $id, email: $email, passwordHash: $passwordHash, createdAt: $createdAt, name: $name, avatarUrl: $avatarUrl, timezone: $timezone, preferences: $preferences, updatedAt: $updatedAt)';
   }
 }
 
@@ -69,9 +77,14 @@ abstract mixin class $UserCopyWith<$Res> {
       {@JsonKey(name: '_id') String id,
       String email,
       String passwordHash,
+      DateTime createdAt,
+      String name,
+      String? avatarUrl,
       String timezone,
-      Map<String, dynamic> preferences,
-      DateTime createdAt});
+      UserPreferences preferences,
+      DateTime? updatedAt});
+
+  $UserPreferencesCopyWith<$Res> get preferences;
 }
 
 /// @nodoc
@@ -89,9 +102,12 @@ class _$UserCopyWithImpl<$Res> implements $UserCopyWith<$Res> {
     Object? id = null,
     Object? email = null,
     Object? passwordHash = null,
+    Object? createdAt = null,
+    Object? name = null,
+    Object? avatarUrl = freezed,
     Object? timezone = null,
     Object? preferences = null,
-    Object? createdAt = null,
+    Object? updatedAt = freezed,
   }) {
     return _then(_self.copyWith(
       id: null == id
@@ -106,6 +122,18 @@ class _$UserCopyWithImpl<$Res> implements $UserCopyWith<$Res> {
           ? _self.passwordHash
           : passwordHash // ignore: cast_nullable_to_non_nullable
               as String,
+      createdAt: null == createdAt
+          ? _self.createdAt
+          : createdAt // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+      name: null == name
+          ? _self.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String,
+      avatarUrl: freezed == avatarUrl
+          ? _self.avatarUrl
+          : avatarUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
       timezone: null == timezone
           ? _self.timezone
           : timezone // ignore: cast_nullable_to_non_nullable
@@ -113,12 +141,22 @@ class _$UserCopyWithImpl<$Res> implements $UserCopyWith<$Res> {
       preferences: null == preferences
           ? _self.preferences
           : preferences // ignore: cast_nullable_to_non_nullable
-              as Map<String, dynamic>,
-      createdAt: null == createdAt
-          ? _self.createdAt
-          : createdAt // ignore: cast_nullable_to_non_nullable
-              as DateTime,
+              as UserPreferences,
+      updatedAt: freezed == updatedAt
+          ? _self.updatedAt
+          : updatedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
     ));
+  }
+
+  /// Create a copy of User
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $UserPreferencesCopyWith<$Res> get preferences {
+    return $UserPreferencesCopyWith<$Res>(_self.preferences, (value) {
+      return _then(_self.copyWith(preferences: value));
+    });
   }
 }
 
@@ -219,17 +257,28 @@ extension UserPatterns on User {
             @JsonKey(name: '_id') String id,
             String email,
             String passwordHash,
+            DateTime createdAt,
+            String name,
+            String? avatarUrl,
             String timezone,
-            Map<String, dynamic> preferences,
-            DateTime createdAt)?
+            UserPreferences preferences,
+            DateTime? updatedAt)?
         $default, {
     required TResult orElse(),
   }) {
     final _that = this;
     switch (_that) {
       case _User() when $default != null:
-        return $default(_that.id, _that.email, _that.passwordHash,
-            _that.timezone, _that.preferences, _that.createdAt);
+        return $default(
+            _that.id,
+            _that.email,
+            _that.passwordHash,
+            _that.createdAt,
+            _that.name,
+            _that.avatarUrl,
+            _that.timezone,
+            _that.preferences,
+            _that.updatedAt);
       case _:
         return orElse();
     }
@@ -254,16 +303,27 @@ extension UserPatterns on User {
             @JsonKey(name: '_id') String id,
             String email,
             String passwordHash,
+            DateTime createdAt,
+            String name,
+            String? avatarUrl,
             String timezone,
-            Map<String, dynamic> preferences,
-            DateTime createdAt)
+            UserPreferences preferences,
+            DateTime? updatedAt)
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _User():
-        return $default(_that.id, _that.email, _that.passwordHash,
-            _that.timezone, _that.preferences, _that.createdAt);
+        return $default(
+            _that.id,
+            _that.email,
+            _that.passwordHash,
+            _that.createdAt,
+            _that.name,
+            _that.avatarUrl,
+            _that.timezone,
+            _that.preferences,
+            _that.updatedAt);
       case _:
         throw StateError('Unexpected subclass');
     }
@@ -287,16 +347,27 @@ extension UserPatterns on User {
             @JsonKey(name: '_id') String id,
             String email,
             String passwordHash,
+            DateTime createdAt,
+            String name,
+            String? avatarUrl,
             String timezone,
-            Map<String, dynamic> preferences,
-            DateTime createdAt)?
+            UserPreferences preferences,
+            DateTime? updatedAt)?
         $default,
   ) {
     final _that = this;
     switch (_that) {
       case _User() when $default != null:
-        return $default(_that.id, _that.email, _that.passwordHash,
-            _that.timezone, _that.preferences, _that.createdAt);
+        return $default(
+            _that.id,
+            _that.email,
+            _that.passwordHash,
+            _that.createdAt,
+            _that.name,
+            _that.avatarUrl,
+            _that.timezone,
+            _that.preferences,
+            _that.updatedAt);
       case _:
         return null;
     }
@@ -310,10 +381,12 @@ class _User implements User {
       {@JsonKey(name: '_id') required this.id,
       required this.email,
       required this.passwordHash,
+      required this.createdAt,
+      this.name = '',
+      this.avatarUrl,
       this.timezone = 'UTC',
-      final Map<String, dynamic> preferences = const {},
-      required this.createdAt})
-      : _preferences = preferences;
+      this.preferences = const UserPreferences(),
+      this.updatedAt});
   factory _User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
 
   @override
@@ -324,19 +397,20 @@ class _User implements User {
   @override
   final String passwordHash;
   @override
+  final DateTime createdAt;
+  @override
+  @JsonKey()
+  final String name;
+  @override
+  final String? avatarUrl;
+  @override
   @JsonKey()
   final String timezone;
-  final Map<String, dynamic> _preferences;
   @override
   @JsonKey()
-  Map<String, dynamic> get preferences {
-    if (_preferences is EqualUnmodifiableMapView) return _preferences;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableMapView(_preferences);
-  }
-
+  final UserPreferences preferences;
   @override
-  final DateTime createdAt;
+  final DateTime? updatedAt;
 
   /// Create a copy of User
   /// with the given fields replaced by the non-null parameter values.
@@ -362,22 +436,27 @@ class _User implements User {
             (identical(other.email, email) || other.email == email) &&
             (identical(other.passwordHash, passwordHash) ||
                 other.passwordHash == passwordHash) &&
+            (identical(other.createdAt, createdAt) ||
+                other.createdAt == createdAt) &&
+            (identical(other.name, name) || other.name == name) &&
+            (identical(other.avatarUrl, avatarUrl) ||
+                other.avatarUrl == avatarUrl) &&
             (identical(other.timezone, timezone) ||
                 other.timezone == timezone) &&
-            const DeepCollectionEquality()
-                .equals(other._preferences, _preferences) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt));
+            (identical(other.preferences, preferences) ||
+                other.preferences == preferences) &&
+            (identical(other.updatedAt, updatedAt) ||
+                other.updatedAt == updatedAt));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, id, email, passwordHash,
-      timezone, const DeepCollectionEquality().hash(_preferences), createdAt);
+      createdAt, name, avatarUrl, timezone, preferences, updatedAt);
 
   @override
   String toString() {
-    return 'User(id: $id, email: $email, passwordHash: $passwordHash, timezone: $timezone, preferences: $preferences, createdAt: $createdAt)';
+    return 'User(id: $id, email: $email, passwordHash: $passwordHash, createdAt: $createdAt, name: $name, avatarUrl: $avatarUrl, timezone: $timezone, preferences: $preferences, updatedAt: $updatedAt)';
   }
 }
 
@@ -391,9 +470,15 @@ abstract mixin class _$UserCopyWith<$Res> implements $UserCopyWith<$Res> {
       {@JsonKey(name: '_id') String id,
       String email,
       String passwordHash,
+      DateTime createdAt,
+      String name,
+      String? avatarUrl,
       String timezone,
-      Map<String, dynamic> preferences,
-      DateTime createdAt});
+      UserPreferences preferences,
+      DateTime? updatedAt});
+
+  @override
+  $UserPreferencesCopyWith<$Res> get preferences;
 }
 
 /// @nodoc
@@ -411,9 +496,12 @@ class __$UserCopyWithImpl<$Res> implements _$UserCopyWith<$Res> {
     Object? id = null,
     Object? email = null,
     Object? passwordHash = null,
+    Object? createdAt = null,
+    Object? name = null,
+    Object? avatarUrl = freezed,
     Object? timezone = null,
     Object? preferences = null,
-    Object? createdAt = null,
+    Object? updatedAt = freezed,
   }) {
     return _then(_User(
       id: null == id
@@ -428,19 +516,41 @@ class __$UserCopyWithImpl<$Res> implements _$UserCopyWith<$Res> {
           ? _self.passwordHash
           : passwordHash // ignore: cast_nullable_to_non_nullable
               as String,
+      createdAt: null == createdAt
+          ? _self.createdAt
+          : createdAt // ignore: cast_nullable_to_non_nullable
+              as DateTime,
+      name: null == name
+          ? _self.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String,
+      avatarUrl: freezed == avatarUrl
+          ? _self.avatarUrl
+          : avatarUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
       timezone: null == timezone
           ? _self.timezone
           : timezone // ignore: cast_nullable_to_non_nullable
               as String,
       preferences: null == preferences
-          ? _self._preferences
+          ? _self.preferences
           : preferences // ignore: cast_nullable_to_non_nullable
-              as Map<String, dynamic>,
-      createdAt: null == createdAt
-          ? _self.createdAt
-          : createdAt // ignore: cast_nullable_to_non_nullable
-              as DateTime,
+              as UserPreferences,
+      updatedAt: freezed == updatedAt
+          ? _self.updatedAt
+          : updatedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
     ));
+  }
+
+  /// Create a copy of User
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $UserPreferencesCopyWith<$Res> get preferences {
+    return $UserPreferencesCopyWith<$Res>(_self.preferences, (value) {
+      return _then(_self.copyWith(preferences: value));
+    });
   }
 }
 

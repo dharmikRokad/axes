@@ -3,28 +3,44 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'recurrence_rule.freezed.dart';
 part 'recurrence_rule.g.dart';
 
-enum Frequency { daily, weekly, monthly, yearly }
+/// Recurrence cadence for repeating events, tasks, or countdowns.
+enum Frequency {
+  /// Repeats every N days.
+  daily,
 
+  /// Repeats every N weeks (optionally on specific [RecurrenceRule.byWeekDay]).
+  weekly,
+
+  /// Repeats every N months.
+  monthly,
+
+  /// Repeats every N years.
+  yearly,
+}
+
+/// Parsed representation of a simplified iCalendar RRULE string.
 @freezed
 abstract class RecurrenceRule with _$RecurrenceRule {
+  /// Creates a [RecurrenceRule].
   const factory RecurrenceRule({
     required Frequency frequency,
     @Default(1) int interval,
     int? count,
     DateTime? until,
-    @Default([]) List<int> byWeekDay, // 0 = Sunday, 6 = Saturday
+    @Default([]) List<int> byWeekDay,
     @Default([]) List<int> byMonthDay,
     @Default([]) List<int> byMonth,
   }) = _RecurrenceRule;
 
+  /// Deserializes a [RecurrenceRule] from JSON.
   factory RecurrenceRule.fromJson(Map<String, dynamic> json) =>
       _$RecurrenceRuleFromJson(json);
 
-  // Parse simplified RRULE string
-  static RecurrenceRule fromRRULE(String rrule) {
+  /// Parses an RRULE string such as `FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,WE`.
+  factory RecurrenceRule.fromRRULE(String rrule) {
     final parts = rrule.split(';');
     Frequency? freq;
-    int interval = 1;
+    var interval = 1;
     int? count;
     DateTime? until;
     final byWeekDay = <int>[];
@@ -35,8 +51,8 @@ abstract class RecurrenceRule with _$RecurrenceRule {
       final kv = part.split('=');
       if (kv.length != 2) continue;
 
-      final key = kv[0];
-      final value = kv[1];
+      final key = kv[0].trim().toUpperCase();
+      final value = kv[1].trim();
 
       switch (key) {
         case 'FREQ':
@@ -44,51 +60,30 @@ abstract class RecurrenceRule with _$RecurrenceRule {
             (f) => f.name.toUpperCase() == value.toUpperCase(),
             orElse: () => Frequency.daily,
           );
-          break;
         case 'INTERVAL':
-          interval = int.tryParse(value) ?? 1;
-          break;
+          final parsed = int.tryParse(value);
+          if (parsed != null && parsed > 0) interval = parsed;
         case 'COUNT':
           count = int.tryParse(value);
-          break;
         case 'UNTIL':
           until = DateTime.tryParse(value);
-          break;
         case 'BYDAY':
-          // Parse days like MO,TU,WE
-          final days = value.split(',');
-          for (final day in days) {
-            switch (day.toUpperCase()) {
-              case 'SU':
-                byWeekDay.add(0);
-                break;
-              case 'MO':
-                byWeekDay.add(1);
-                break;
-              case 'TU':
-                byWeekDay.add(2);
-                break;
-              case 'WE':
-                byWeekDay.add(3);
-                break;
-              case 'TH':
-                byWeekDay.add(4);
-                break;
-              case 'FR':
-                byWeekDay.add(5);
-                break;
-              case 'SA':
-                byWeekDay.add(6);
-                break;
+          for (final day in value.split(',')) {
+            final idx = _dayCodeToIndex(day.trim().toUpperCase());
+            if (idx != null && !byWeekDay.contains(idx)) {
+              byWeekDay.add(idx);
             }
           }
-          break;
         case 'BYMONTHDAY':
-          byMonthDay.addAll(value.split(',').map((s) => int.parse(s)));
-          break;
+          for (final s in value.split(',')) {
+            final day = int.tryParse(s.trim());
+            if (day != null) byMonthDay.add(day);
+          }
         case 'BYMONTH':
-          byMonth.addAll(value.split(',').map((s) => int.parse(s)));
-          break;
+          for (final s in value.split(',')) {
+            final month = int.tryParse(s.trim());
+            if (month != null) byMonth.add(month);
+          }
       }
     }
 
@@ -97,42 +92,62 @@ abstract class RecurrenceRule with _$RecurrenceRule {
       interval: interval,
       count: count,
       until: until,
-      byWeekDay: byWeekDay,
+      byWeekDay: byWeekDay..sort(),
       byMonthDay: byMonthDay,
       byMonth: byMonth,
     );
   }
 }
 
+int? _dayCodeToIndex(String code) {
+  switch (code) {
+    case 'SU':
+      return 0;
+    case 'MO':
+      return 1;
+    case 'TU':
+      return 2;
+    case 'WE':
+      return 3;
+    case 'TH':
+      return 4;
+    case 'FR':
+      return 5;
+    case 'SA':
+      return 6;
+    default:
+      return null;
+  }
+}
 
+/// Serialization helper converting [RecurrenceRule] back to RRULE format.
 extension ToRRULE on RecurrenceRule {
-  // Convert to RRULE string
+  /// Formats this rule as an RRULE string.
   String toRRULE() {
-    final parts = <String>[];
-    parts.add('FREQ=${frequency.name.toUpperCase()}');
+    final parts = <String>['FREQ=${frequency.name.toUpperCase()}'];
 
     if (interval > 1) {
       parts.add('INTERVAL=$interval');
     }
-
     if (count != null) {
       parts.add('COUNT=$count');
     }
-
     if (until != null) {
-      parts.add('UNTIL=${until!.toIso8601String()}');
+      parts.add('UNTIL=${until!.toUtc().toIso8601String()}');
     }
-
     if (byWeekDay.isNotEmpty) {
       const dayNames = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
-      final days = byWeekDay.map((d) => dayNames[d]).join(',');
-      parts.add('BYDAY=$days');
+      final days = byWeekDay
+          .where((d) => d >= 0 && d < 7)
+          .map((d) => dayNames[d])
+          .join(',');
+      if (days.isNotEmpty) {
+        parts.add('BYDAY=$days');
+      }
     }
-
     if (byMonthDay.isNotEmpty) {
       parts.add('BYMONTHDAY=${byMonthDay.join(',')}');
     }
-
     if (byMonth.isNotEmpty) {
       parts.add('BYMONTH=${byMonth.join(',')}');
     }

@@ -18,7 +18,7 @@ class AxesApp extends ConsumerWidget {
     final themeAsync = ref.watch(themeModeNotifierProvider);
 
     return MaterialApp.router(
-      title: 'Axes Calendar',
+      title: 'Axes',
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeAsync.when(
