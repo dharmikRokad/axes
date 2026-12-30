@@ -5,22 +5,23 @@ import 'package:go_router/go_router.dart';
 import 'package:axes_client/core/extensions/context_extensions.dart';
 import 'package:axes_client/core/extensions/datetime_extensions.dart';
 import 'package:axes_client/core/extensions/spacing_extensions.dart';
+import 'package:axes_client/core/state/completion_guard_provider.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_badges.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
+import 'package:axes_client/core/widgets/axes_completion_spinner.dart';
+import 'package:axes_client/core/widgets/axes_snackbar.dart';
 import 'package:axes_client/features/auth/domain/entities/user_entity.dart';
 import 'package:axes_client/features/calendar/domain/entities/calendar_feed_entity.dart';
 import 'package:axes_client/features/events/domain/entities/event_entity.dart';
-import 'package:axes_client/features/events/presentation/providers/events_provider.dart';
-import 'package:axes_client/features/events/presentation/widgets/event_detail_sheet.dart';
-import 'package:axes_client/features/events/presentation/widgets/event_tile.dart';
+import 'package:axes_client/features/events/presentation/widgets/connected_event_tile.dart';
 import 'package:axes_client/features/habits/domain/usecases/habit_usecases.dart';
 import 'package:axes_client/features/habits/presentation/providers/habits_provider.dart';
 import 'package:axes_client/features/lists/domain/entities/calendar_list_entity.dart';
 
 /// Unified agenda card/row for Events, Tasks, Habit reminder occurrences, and
 /// Countdown occurrences inside Calendar Month & List views.
-class CalendarEventAgendaItem extends ConsumerWidget {
+class CalendarEventAgendaItem extends StatelessWidget {
   const CalendarEventAgendaItem({
     super.key,
     required this.event,
@@ -33,17 +34,11 @@ class CalendarEventAgendaItem extends ConsumerWidget {
   final UserPreferencesEntity prefs;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return EventTile(
+  Widget build(BuildContext context) {
+    return ConnectedEventTile(
       event: event,
       list: listsById[event.listId],
-      showListColor: prefs.showListColor,
-      hideNote: prefs.hideNote,
-      completedTaskStyle: prefs.completedTaskStyle,
-      timeFormat: prefs.timeFormat,
-      onToggleComplete: () =>
-          ref.read(eventActionsProvider.notifier).toggleComplete(event),
-      onTap: () => EventDetailSheet.show(context, event: event),
+      prefs: prefs,
     );
   }
 }
@@ -110,27 +105,61 @@ class CalendarHabitAgendaTile extends ConsumerWidget {
               ],
             ),
           ),
-          IconButton(
-            tooltip:
-                occurrence.completed ? 'Uncheck habit' : 'Complete habit',
-            onPressed: () {
-              ref.read(habitsProvider.notifier).logHabit(
-                    LogHabitParams(
-                      habitId: occurrence.habitId,
-                      dateKey: occurrence.dateKey,
-                      completed: !occurrence.completed,
-                      value: !occurrence.completed
-                          ? occurrence.goal.targetAmount
-                          : 0,
-                    ),
-                  );
+          Consumer(
+            builder: (context, innerRef, _) {
+              final lockKey =
+                  CompletionKeys.habit(occurrence.habitId, occurrence.dateKey);
+              final isBusy = innerRef.watch(
+                completionGuardProvider.select((g) => g.isBusy(lockKey)),
+              );
+              return IconButton(
+                tooltip: isBusy
+                    ? 'Updating habit'
+                    : (occurrence.completed
+                        ? 'Uncheck habit'
+                        : 'Complete habit'),
+                onPressed: isBusy
+                    ? () {}
+                    : () async {
+                        final nextCompleted = !occurrence.completed;
+                        final result =
+                            await innerRef.read(habitsProvider.notifier).logHabit(
+                                  LogHabitParams(
+                                    habitId: occurrence.habitId,
+                                    dateKey: occurrence.dateKey,
+                                    completed: nextCompleted,
+                                    value: nextCompleted
+                                        ? occurrence.goal.targetAmount
+                                        : 0,
+                                  ),
+                                );
+                        if (!context.mounted) return;
+                        result?.fold(
+                          (failure) =>
+                              AxesSnackBar.error(context, failure.message),
+                          (_) {},
+                        );
+                      },
+                icon: AnimatedSwitcher(
+                  duration: AppDurations.fast,
+                  child: isBusy
+                      ? AxesCompletionSpinner(
+                          key: const ValueKey('habit_busy'),
+                          size: AppSizes.spinnerMd,
+                          color: accent,
+                        )
+                      : Icon(
+                          occurrence.completed
+                              ? Icons.check_circle_rounded
+                              : Icons.radio_button_unchecked_rounded,
+                          key: ValueKey('habit_done_${occurrence.completed}'),
+                          color: occurrence.completed
+                              ? accent
+                              : context.color.outline,
+                        ),
+                ),
+              );
             },
-            icon: Icon(
-              occurrence.completed
-                  ? Icons.check_circle_rounded
-                  : Icons.radio_button_unchecked_rounded,
-              color: occurrence.completed ? accent : context.color.outline,
-            ),
           ),
         ],
       ),

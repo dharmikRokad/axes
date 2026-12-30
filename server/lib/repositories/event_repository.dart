@@ -207,16 +207,67 @@ class EventRepository {
   }
 
   /// Updates an existing event/task owned by [ownerId].
+  /// Also supports synthetic recurring occurrence IDs (`<baseId>_<isoDate>`)
+  /// by creating or updating the matching exception document.
   Future<Event?> updateEvent(
     String id,
     String ownerId,
     Map<String, dynamic> updates,
   ) async {
-    final oid = tryParseObjectId(id);
     final ownerOid = tryParseObjectId(ownerId);
-    if (oid == null || ownerOid == null) return null;
+    if (ownerOid == null) return null;
 
-    final existing = await getEventById(id, ownerId);
+    var resolvedId = id;
+    var oid = tryParseObjectId(id);
+    if (oid == null) {
+      final sepIdx = id.indexOf('_');
+      if (sepIdx <= 0) return null;
+      final baseId = id.substring(0, sepIdx);
+      final rawIso = id.substring(sepIdx + 1);
+      final occDate = tryParseDateTime(rawIso)?.toUtc();
+      if (tryParseObjectId(baseId) == null || occDate == null) return null;
+
+      final master = await getEventById(baseId, ownerId);
+      if (master == null) return null;
+
+      final dayStart = DateTime.utc(occDate.year, occDate.month, occDate.day);
+      final dayEnd = dayStart.add(const Duration(days: 1));
+      final existingExceptionDoc = await _events.findOne(
+        where
+            .eq('ownerId', ownerOid)
+            .eq('deletedAt', null)
+            .eq('isException', true)
+            .eq('baseEventId', baseId)
+            .gte('recurrenceExceptionDate', dayStart)
+            .lt('recurrenceExceptionDate', dayEnd),
+      );
+      if (existingExceptionDoc != null) {
+        final existingEx = _fromDoc(existingExceptionDoc);
+        resolvedId = existingEx.id;
+        oid = tryParseObjectId(resolvedId);
+      } else {
+        final duration =
+            master.startDateTime != null && master.endDateTime != null
+                ? master.endDateTime!.difference(master.startDateTime!)
+                : null;
+        final materialized = await createEvent(
+          master.copyWith(
+            id: '',
+            startDateTime: occDate,
+            endDateTime: duration != null ? occDate.add(duration) : null,
+            recurrenceRule: null,
+            isException: true,
+            baseEventId: master.id,
+            recurrenceExceptionDate: occDate,
+          ),
+        );
+        resolvedId = materialized.id;
+        oid = tryParseObjectId(resolvedId);
+      }
+      if (oid == null) return null;
+    }
+
+    final existing = await getEventById(resolvedId, ownerId);
     if (existing == null) return null;
 
     final now = DateTime.now().toUtc();
@@ -280,7 +331,7 @@ class EventRepository {
       where.id(oid).eq('ownerId', ownerOid).eq('deletedAt', null),
       modifier,
     );
-    return getEventById(id, ownerId);
+    return getEventById(resolvedId, ownerId);
   }
 
   /// Moves selected (or all overdue) events/tasks to [targetDate].

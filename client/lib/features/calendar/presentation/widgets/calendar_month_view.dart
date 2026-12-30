@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
@@ -11,11 +12,14 @@ import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_state_views.dart';
 import 'package:axes_client/features/auth/domain/entities/user_entity.dart';
 import 'package:axes_client/features/calendar/domain/entities/calendar_feed_entity.dart';
+import 'package:axes_client/features/calendar/presentation/providers/calendar_provider.dart';
 import 'package:axes_client/features/calendar/presentation/widgets/calendar_agenda_tile.dart';
 import 'package:axes_client/features/events/domain/entities/event_entity.dart';
 import 'package:axes_client/features/events/presentation/widgets/event_detail_sheet.dart';
 import 'package:axes_client/features/events/presentation/widgets/quick_create_event_sheet.dart';
 import 'package:axes_client/features/lists/domain/entities/calendar_list_entity.dart';
+import 'package:axes_client/features/lists/presentation/providers/lists_provider.dart';
+import 'package:axes_client/features/settings/presentation/providers/settings_provider.dart';
 
 /// Google Calendar-style full-bleed monthly grid rendering events, tasks,
 /// habit reminders, and countdowns directly inside each day cell.
@@ -87,10 +91,7 @@ class CalendarMonthView extends StatelessWidget {
                             _MonthDayAgendaSheet.show(
                               context,
                               day: day,
-                              feed: feed,
-                              listsById: listsById,
-                              prefs: prefs,
-                              showCompleted: showCompleted,
+                              initialFeed: feed,
                             );
                           },
                         ),
@@ -630,44 +631,42 @@ class _CompactDotsRow extends StatelessWidget {
   }
 }
 
-class _MonthDayAgendaSheet extends StatelessWidget {
+class _MonthDayAgendaSheet extends ConsumerWidget {
   const _MonthDayAgendaSheet({
     required this.day,
-    required this.feed,
-    required this.listsById,
-    required this.prefs,
-    required this.showCompleted,
+    required this.initialFeed,
   });
 
   final DateTime day;
-  final CalendarFeedEntity feed;
-  final Map<String, CalendarListEntity> listsById;
-  final UserPreferencesEntity prefs;
-  final bool showCompleted;
+  final CalendarFeedEntity initialFeed;
 
   static Future<void> show(
     BuildContext context, {
     required DateTime day,
-    required CalendarFeedEntity feed,
-    required Map<String, CalendarListEntity> listsById,
-    required UserPreferencesEntity prefs,
-    required bool showCompleted,
+    required CalendarFeedEntity initialFeed,
   }) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (_) => _MonthDayAgendaSheet(
         day: day,
-        feed: feed,
-        listsById: listsById,
-        prefs: prefs,
-        showCompleted: showCompleted,
+        initialFeed: initialFeed,
       ),
     );
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final feed = ref.watch(effectiveCalendarFeedProvider).value ?? initialFeed;
+    final lists =
+        ref.watch(listsProvider).value ?? const <CalendarListEntity>[];
+    final listsById = {for (final l in lists) l.id: l};
+    final showCompleted =
+        ref.watch(calendarOptionsProvider.select((o) => o.showCompleted));
+    final prefs = ref.watch(
+      settingsProvider.select((s) => s.value ?? const UserPreferencesEntity()),
+    );
+
     final key = day.dateKey;
     final dayEvents = feed.events.where((e) {
       if (!showCompleted && e.isCompleted) return false;

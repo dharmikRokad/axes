@@ -210,7 +210,7 @@ abstract final class AppTheme {
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: colorScheme.primary,
         foregroundColor: colorScheme.onPrimary,
-        shape: const CircleBorder(),
+        shape: const StadiumBorder(),
       ),
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: Colors.transparent,

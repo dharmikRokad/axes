@@ -5,9 +5,12 @@ import 'package:intl/intl.dart';
 import 'package:axes_client/core/extensions/context_extensions.dart';
 import 'package:axes_client/core/extensions/datetime_extensions.dart';
 import 'package:axes_client/core/extensions/spacing_extensions.dart';
+import 'package:axes_client/core/extensions/widget_extensions.dart';
+import 'package:axes_client/core/state/completion_guard_provider.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_badges.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
+import 'package:axes_client/core/widgets/axes_completion_spinner.dart';
 import 'package:axes_client/core/widgets/axes_snackbar.dart';
 import 'package:axes_client/features/events/domain/entities/event_entity.dart';
 import 'package:axes_client/features/events/domain/repositories/event_repository.dart';
@@ -61,6 +64,10 @@ class _EventDetailSheetState extends ConsumerState<EventDetailSheet> {
     final lists = ref.watch(listsProvider).value ?? const [];
     final timeFormat =
         ref.watch(settingsProvider.select((s) => s.value?.timeFormat ?? 'system'));
+    final isCompletionBusy = ref.watch(
+      completionGuardProvider
+          .select((g) => g.isBusy(CompletionKeys.event(_event))),
+    );
     final bottomInset = context.viewInsets.bottom;
 
     return Padding(
@@ -87,6 +94,7 @@ class _EventDetailSheetState extends ConsumerState<EventDetailSheet> {
             _DetailTitleSection(
               event: _event,
               timeFormat: timeFormat,
+              busy: _busy || isCompletionBusy,
               onToggleComplete: () => _applyPatch(isCompleted: !_event.isCompleted),
             ),
             AppSpacing.lg.vBox,
@@ -144,9 +152,13 @@ class _EventDetailSheetState extends ConsumerState<EventDetailSheet> {
     List<String>? tags,
     List<EventAttachmentEntity>? attachments,
   }) async {
+    if (_busy) return;
     setState(() => _busy = true);
     final prevListId = _event.listId;
-    final result = await ref.read(eventActionsProvider.notifier).updateEvent(
+    final result = await ref
+        .read(eventActionsProvider.notifier)
+        .updateEventOrOccurrence(
+          _event,
           UpdateEventParams(
             id: _event.id,
             listId: listId,
@@ -161,7 +173,7 @@ class _EventDetailSheetState extends ConsumerState<EventDetailSheet> {
     if (!mounted) return;
     setState(() => _busy = false);
 
-    result.fold(
+    result?.fold(
       (failure) => AxesSnackBar.error(context, failure.message),
       (updated) => setState(() => _event = updated),
     );
@@ -390,11 +402,13 @@ class _DetailTitleSection extends StatelessWidget {
   const _DetailTitleSection({
     required this.event,
     required this.timeFormat,
+    required this.busy,
     required this.onToggleComplete,
   });
 
   final EventEntity event;
   final String timeFormat;
+  final bool busy;
   final VoidCallback onToggleComplete;
 
   @override
@@ -405,10 +419,20 @@ class _DetailTitleSection extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Checkbox(
-          value: event.isCompleted,
-          onChanged: (_) => onToggleComplete(),
-        ),
+        if (busy)
+          SizedBox(
+            width: AppSizes.minTouchTarget,
+            height: AppSizes.minTouchTarget,
+            child: AxesCompletionSpinner(
+              size: AppSizes.spinnerMd,
+              color: context.color.primary,
+            ).centered(),
+          )
+        else
+          Checkbox(
+            value: event.isCompleted,
+            onChanged: (_) => onToggleComplete(),
+          ),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

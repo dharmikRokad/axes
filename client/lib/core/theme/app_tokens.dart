@@ -26,6 +26,7 @@ abstract final class AppDurations {
   static const Duration fast = Duration(milliseconds: 150);
   static const Duration normal = Duration(milliseconds: 250);
   static const Duration slow = Duration(milliseconds: 350);
+  static const Duration tapDebounce = Duration(milliseconds: 450);
   static const Duration backdropDrift = Duration(seconds: 14);
 }
 
@@ -45,6 +46,9 @@ abstract final class AppSizes {
   static const double weekHourHeight = 64;
   static const double dayHourHeight = 76;
   static const double priorityStripWidth = 4;
+  static const double spinnerXs = 12;
+  static const double spinnerSm = 16;
+  static const double spinnerMd = 20;
 }
 
 /// Curated swatch colors used by Lists, Habits, and Countdowns.

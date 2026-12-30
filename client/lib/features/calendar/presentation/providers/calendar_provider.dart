@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -121,6 +123,167 @@ class CalendarOptionsNotifier extends _$CalendarOptionsNotifier {
   }
 }
 
+/// Immutable in-memory optimistic patches layered cleanly on top of
+/// [calendarFeedProvider] so Calendar views and sheets update immediately.
+class CalendarOptimisticState {
+  const CalendarOptimisticState({
+    this.eventPatches = const {},
+    this.habitPatches = const {},
+    this.revision = 0,
+  });
+
+  final Map<String, ({EventEntity event, int revision})> eventPatches;
+  final Map<String, ({bool completed, double? value, int revision})>
+      habitPatches;
+  final int revision;
+
+  CalendarFeedEntity applyTo(CalendarFeedEntity feed) {
+    if (eventPatches.isEmpty && habitPatches.isEmpty) return feed;
+
+    final nextEvents = eventPatches.isEmpty
+        ? feed.events
+        : [
+            for (final item in feed.events) resolveEvent(item),
+          ];
+
+    final nextHabits = habitPatches.isEmpty
+        ? feed.habitOccurrences
+        : [
+            for (final item in feed.habitOccurrences)
+              _resolveHabitOccurrence(item),
+          ];
+
+    return feed.copyWith(events: nextEvents, habitOccurrences: nextHabits);
+  }
+
+  /// Resolves an [EventEntity] through any settled optimistic patches.
+  EventEntity resolveEvent(EventEntity item) {
+    var current = item;
+    final visited = <String>{};
+    while (eventPatches.containsKey(current.id) && visited.add(current.id)) {
+      current = eventPatches[current.id]!.event;
+    }
+    return current;
+  }
+
+  /// Resolves a [HabitEntity]'s [dateKey] check-in state if patched.
+  ({bool completed, double value})? resolveHabitPatch(
+    String habitId,
+    String dateKey,
+  ) {
+    final patch = habitPatches['${habitId}_$dateKey'];
+    if (patch == null) return null;
+    return (completed: patch.completed, value: patch.value ?? (patch.completed ? 1 : 0));
+  }
+
+  HabitOccurrenceEntity _resolveHabitOccurrence(HabitOccurrenceEntity item) {
+    final patch = habitPatches['${item.habitId}_${item.dateKey}'];
+    if (patch == null) return item;
+    return item.copyWith(
+      completed: patch.completed,
+      value: patch.value ?? item.value,
+    );
+  }
+}
+
+/// Holds optimistic completion/edit patches for Calendar items with revision
+/// tracking so settled patches are pruned after background feed refreshes.
+@Riverpod(keepAlive: true)
+class CalendarOptimisticPatches extends _$CalendarOptimisticPatches {
+  @override
+  CalendarOptimisticState build() => const CalendarOptimisticState();
+
+  int beginEventPatch(String targetId, EventEntity replacement) {
+    final nextRev = state.revision + 1;
+    final nextEvents = Map<String, ({EventEntity event, int revision})>.from(
+      state.eventPatches,
+    );
+    nextEvents[targetId] = (event: replacement, revision: nextRev);
+    state = CalendarOptimisticState(
+      eventPatches: nextEvents,
+      habitPatches: state.habitPatches,
+      revision: nextRev,
+    );
+    return nextRev;
+  }
+
+  void rollbackEventPatchIfRevision(String targetId, int revision) {
+    final existing = state.eventPatches[targetId];
+    if (existing == null || existing.revision != revision) return;
+    final nextEvents = Map<String, ({EventEntity event, int revision})>.from(
+      state.eventPatches,
+    )..remove(targetId);
+    state = CalendarOptimisticState(
+      eventPatches: nextEvents,
+      habitPatches: state.habitPatches,
+      revision: state.revision,
+    );
+  }
+
+  int beginHabitPatch({
+    required String habitId,
+    required String dateKey,
+    required bool completed,
+    double? value,
+  }) {
+    final nextRev = state.revision + 1;
+    final nextHabits =
+        Map<String, ({bool completed, double? value, int revision})>.from(
+      state.habitPatches,
+    );
+    nextHabits['${habitId}_$dateKey'] = (
+      completed: completed,
+      value: value,
+      revision: nextRev,
+    );
+    state = CalendarOptimisticState(
+      eventPatches: state.eventPatches,
+      habitPatches: nextHabits,
+      revision: nextRev,
+    );
+    return nextRev;
+  }
+
+  void rollbackHabitPatchIfRevision({
+    required String habitId,
+    required String dateKey,
+    required int revision,
+  }) {
+    final key = '${habitId}_$dateKey';
+    final existing = state.habitPatches[key];
+    if (existing == null || existing.revision != revision) return;
+    final nextHabits =
+        Map<String, ({bool completed, double? value, int revision})>.from(
+      state.habitPatches,
+    )..remove(key);
+    state = CalendarOptimisticState(
+      eventPatches: state.eventPatches,
+      habitPatches: nextHabits,
+      revision: state.revision,
+    );
+  }
+
+  void pruneUpToRevision(int revision) {
+    final nextEvents = {
+      for (final entry in state.eventPatches.entries)
+        if (entry.value.revision > revision) entry.key: entry.value,
+    };
+    final nextHabits = {
+      for (final entry in state.habitPatches.entries)
+        if (entry.value.revision > revision) entry.key: entry.value,
+    };
+    if (nextEvents.length == state.eventPatches.length &&
+        nextHabits.length == state.habitPatches.length) {
+      return;
+    }
+    state = CalendarOptimisticState(
+      eventPatches: nextEvents,
+      habitPatches: nextHabits,
+      revision: state.revision,
+    );
+  }
+}
+
 /// Fetches combined Events, Tasks, Habit reminder slots & Countdowns.
 @Riverpod(keepAlive: true)
 class CalendarFeedNotifier extends _$CalendarFeedNotifier {
@@ -141,6 +304,7 @@ class CalendarFeedNotifier extends _$CalendarFeedNotifier {
       return CalendarFeedEntity(from: range.from, to: range.to);
     }
 
+    final startRev = ref.read(calendarOptimisticPatchesProvider).revision;
     final result = await ref.read(getCalendarFeedUseCaseProvider)(
       GetCalendarFeedParams(
         from: range.from,
@@ -152,7 +316,21 @@ class CalendarFeedNotifier extends _$CalendarFeedNotifier {
         type: options.typeFilter,
       ),
     );
-    return result.fold((failure) => throw failure, (feed) => feed);
+    return result.fold(
+      (failure) => throw failure,
+      (feed) {
+        if (ref.mounted) {
+          scheduleMicrotask(() {
+            if (ref.mounted) {
+              ref
+                  .read(calendarOptimisticPatchesProvider.notifier)
+                  .pruneUpToRevision(startRev);
+            }
+          });
+        }
+        return feed;
+      },
+    );
   }
 
   Future<Failure?> refresh() async {
@@ -164,6 +342,7 @@ class CalendarFeedNotifier extends _$CalendarFeedNotifier {
       ref.read(settingsProvider).value?.startWeekOn ?? 'monday',
     );
     final range = computeCalendarFeedRange(focus, mode, startWeekOn);
+    final startRev = ref.read(calendarOptimisticPatchesProvider).revision;
 
     final result = await ref.read(getCalendarFeedUseCaseProvider)(
       GetCalendarFeedParams(
@@ -187,8 +366,23 @@ class CalendarFeedNotifier extends _$CalendarFeedNotifier {
       },
       (feed) {
         state = AsyncData(feed);
+        ref
+            .read(calendarOptimisticPatchesProvider.notifier)
+            .pruneUpToRevision(startRev);
         return null;
       },
     );
   }
+}
+
+/// Live calendar feed merged with any active optimistic completion/edit patches.
+@Riverpod(keepAlive: true)
+AsyncValue<CalendarFeedEntity> effectiveCalendarFeed(Ref ref) {
+  final feedAsync = ref.watch(calendarFeedProvider);
+  final patches = ref.watch(calendarOptimisticPatchesProvider);
+  final current = feedAsync.value;
+  if (current != null && feedAsync is AsyncLoading<CalendarFeedEntity>) {
+    return AsyncData(patches.applyTo(current));
+  }
+  return feedAsync.whenData(patches.applyTo);
 }

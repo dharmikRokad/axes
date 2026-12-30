@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:axes_client/core/error/failures.dart';
 import 'package:axes_client/core/extensions/datetime_extensions.dart';
 import 'package:axes_client/core/notifications/notification_trigger_provider.dart';
+import 'package:axes_client/core/state/completion_guard_provider.dart';
 import 'package:axes_client/features/auth/presentation/providers/auth_provider.dart';
 import 'package:axes_client/features/calendar/presentation/providers/calendar_provider.dart';
 import 'package:axes_client/features/habits/domain/entities/habit_entity.dart';
@@ -152,38 +153,54 @@ class HabitsNotifier extends _$HabitsNotifier {
     );
   }
 
-  Future<Either<Failure, HabitLogResult>> logHabit(
+  Future<Either<Failure, HabitLogResult>?> logHabit(
     LogHabitParams params,
   ) async {
-    final result = await ref.read(logHabitUseCaseProvider)(params);
-    if (!ref.mounted) return result;
+    final key = CompletionKeys.habit(params.habitId, params.dateKey);
+    final guard = ref.read(completionGuardProvider.notifier);
+    if (!guard.tryAcquire(key)) return null;
 
-    result.fold(
-      (_) {},
-      (logResult) {
-        final selectedKey = ref.read(habitSelectedDateProvider).dateKey;
-        final current = state.value;
-        if (current != null && params.dateKey == selectedKey) {
-          state = AsyncData([
-            for (final h in current)
-              if (h.id == params.habitId)
-                h.copyWith(
-                  currentStreak: logResult.currentStreak,
-                  dateLog: logResult.log,
-                )
-              else
-                h,
-          ]);
-        } else {
-          ref.invalidateSelf();
-        }
-        ref.invalidate(habitDetailProvider(params.habitId));
-        ref.invalidate(todaySummaryProvider);
-        ref.invalidate(calendarFeedProvider);
-        _triggerMobileNotificationSync();
-      },
-    );
-    return result;
+    var succeeded = false;
+    try {
+      final result = await ref.read(logHabitUseCaseProvider)(params);
+      if (!ref.mounted) return result;
+
+      result.fold(
+        (_) {},
+        (logResult) {
+          succeeded = true;
+          final selectedKey = ref.read(habitSelectedDateProvider).dateKey;
+          final current = state.value;
+          if (current != null && params.dateKey == selectedKey) {
+            state = AsyncData([
+              for (final h in current)
+                if (h.id == params.habitId)
+                  h.copyWith(
+                    currentStreak: logResult.currentStreak,
+                    dateLog: logResult.log,
+                  )
+                else
+                  h,
+            ]);
+          } else {
+            ref.invalidateSelf();
+          }
+          ref.read(calendarOptimisticPatchesProvider.notifier).beginHabitPatch(
+                habitId: params.habitId,
+                dateKey: logResult.log.dateKey,
+                completed: logResult.log.completed,
+                value: logResult.log.value,
+              );
+          ref.invalidate(habitDetailProvider(params.habitId));
+          ref.invalidate(todaySummaryProvider);
+          ref.invalidate(calendarFeedProvider);
+          _triggerMobileNotificationSync();
+        },
+      );
+      return result;
+    } finally {
+      guard.release(key, recordCooldown: succeeded);
+    }
   }
 
   void _triggerMobileNotificationSync() {

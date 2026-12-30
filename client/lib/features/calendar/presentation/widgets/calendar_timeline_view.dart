@@ -8,7 +8,9 @@ import 'package:intl/intl.dart';
 import 'package:axes_client/core/extensions/context_extensions.dart';
 import 'package:axes_client/core/extensions/datetime_extensions.dart';
 import 'package:axes_client/core/extensions/spacing_extensions.dart';
+import 'package:axes_client/core/state/completion_guard_provider.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
+import 'package:axes_client/core/widgets/axes_completion_spinner.dart';
 import 'package:axes_client/core/widgets/axes_snackbar.dart';
 import 'package:axes_client/features/auth/domain/entities/user_entity.dart';
 import 'package:axes_client/features/calendar/domain/entities/calendar_feed_entity.dart';
@@ -146,6 +148,7 @@ class _CalendarTimelineViewState extends ConsumerState<CalendarTimelineView> {
           label: h.name,
           colorHex: h.color,
           completed: h.completed,
+          busyKey: CompletionKeys.habit(h.habitId, h.dateKey),
           onTap: () => _toggleHabit(h),
         ),
       );
@@ -213,6 +216,7 @@ class _CalendarTimelineViewState extends ConsumerState<CalendarTimelineView> {
           subtitle: h.reminderTime,
           colorHex: h.color,
           isCompleted: h.completed,
+          busyKey: CompletionKeys.habit(h.habitId, h.dateKey),
           habit: h,
         ),
       );
@@ -282,7 +286,7 @@ class _CalendarTimelineViewState extends ConsumerState<CalendarTimelineView> {
           ),
         );
     if (!mounted) return;
-    res.fold(
+    res?.fold(
       (f) => AxesSnackBar.error(context, f.message),
       (_) {},
     );
@@ -417,33 +421,7 @@ class _AllDayStrip extends StatelessWidget {
                       for (final item in (allDayByDay[day.dateKey] ?? const []).take(3))
                         Padding(
                           padding: const EdgeInsets.only(bottom: 2),
-                          child: InkWell(
-                            onTap: item.onTap,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppPaletteSwatches.parseHex(
-                                  item.colorHex,
-                                  fallback: context.color.primary,
-                                ).withValues(alpha: 0.18),
-                                borderRadius: BorderRadius.circular(AppRadius.xs),
-                              ),
-                              child: Text(
-                                item.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: context.text.labelSmall?.copyWith(
-                                  fontSize: 10,
-                                  decoration: item.completed
-                                      ? TextDecoration.lineThrough
-                                      : null,
-                                ),
-                              ),
-                            ),
-                          ),
+                          child: _AllDayChip(item: item),
                         ),
                     ],
                   ),
@@ -614,50 +592,131 @@ class _PositionedBlockWidget extends StatelessWidget {
       left: left + 1,
       width: math.max(12, sliceWidth - 2),
       height: height,
-      child: Material(
-        color: tint.withValues(alpha: block.isCompleted ? 0.1 : 0.2),
-        borderRadius: BorderRadius.circular(AppRadius.xs),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.xs),
-          onTap: onTap,
+      child: Consumer(
+        builder: (context, ref, _) {
+          final isBusy = block.busyKey != null &&
+              ref.watch(
+                completionGuardProvider.select((g) => g.isBusy(block.busyKey!)),
+              );
+          return Material(
+            color: tint.withValues(alpha: block.isCompleted ? 0.1 : 0.2),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppRadius.xs),
+              onTap: isBusy ? null : onTap,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                decoration: BoxDecoration(
+                  border: Border(left: BorderSide(color: tint, width: 3)),
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        if (isBusy) ...[
+                          AxesCompletionSpinner(
+                            size: AppSizes.spinnerXs,
+                            color: tint,
+                            strokeWidth: 1.6,
+                          ),
+                          AppSpacing.xs.hBox,
+                        ],
+                        Expanded(
+                          child: Text(
+                            block.habit != null
+                                ? '● ${block.title}'
+                                : block.title,
+                            maxLines: height > 38 ? 2 : 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.text.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 11,
+                              decoration: block.isCompleted
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (block.subtitle != null &&
+                        block.subtitle!.isNotEmpty &&
+                        height >= 44)
+                      Text(
+                        block.subtitle!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text.labelSmall?.copyWith(
+                          fontSize: 10,
+                          color: context.color.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _AllDayChip extends StatelessWidget {
+  const _AllDayChip({required this.item});
+
+  final _AllDayChipData item;
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = AppPaletteSwatches.parseHex(
+      item.colorHex,
+      fallback: context.color.primary,
+    );
+    return Consumer(
+      builder: (context, ref, _) {
+        final isBusy = item.busyKey != null &&
+            ref.watch(
+              completionGuardProvider.select((g) => g.isBusy(item.busyKey!)),
+            );
+        return InkWell(
+          onTap: isBusy ? null : item.onTap,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
             decoration: BoxDecoration(
-              border: Border(left: BorderSide(color: tint, width: 3)),
+              color: tint.withValues(alpha: 0.18),
               borderRadius: BorderRadius.circular(AppRadius.xs),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Text(
-                  block.habit != null ? '● ${block.title}' : block.title,
-                  maxLines: height > 38 ? 2 : 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.text.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 11,
-                    decoration: block.isCompleted
-                        ? TextDecoration.lineThrough
-                        : null,
+                if (isBusy) ...[
+                  AxesCompletionSpinner(
+                    size: AppSizes.spinnerXs,
+                    color: tint,
+                    strokeWidth: 1.5,
                   ),
-                ),
-                if (block.subtitle != null &&
-                    block.subtitle!.isNotEmpty &&
-                    height >= 44)
-                  Text(
-                    block.subtitle!,
+                  AppSpacing.xxs.hBox,
+                ],
+                Expanded(
+                  child: Text(
+                    item.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: context.text.labelSmall?.copyWith(
                       fontSize: 10,
-                      color: context.color.onSurfaceVariant,
+                      decoration:
+                          item.completed ? TextDecoration.lineThrough : null,
                     ),
                   ),
+                ),
               ],
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -668,12 +727,14 @@ class _AllDayChipData {
     required this.colorHex,
     required this.onTap,
     this.completed = false,
+    this.busyKey,
   });
 
   final String label;
   final String colorHex;
   final VoidCallback onTap;
   final bool completed;
+  final String? busyKey;
 }
 
 class _TimelineBlock {
@@ -684,6 +745,7 @@ class _TimelineBlock {
     required this.colorHex,
     this.subtitle,
     this.isCompleted = false,
+    this.busyKey,
     this.event,
     this.habit,
     this.columnIndex = 0,
@@ -696,6 +758,7 @@ class _TimelineBlock {
   final String? subtitle;
   final String colorHex;
   final bool isCompleted;
+  final String? busyKey;
   final EventEntity? event;
   final HabitOccurrenceEntity? habit;
   final int columnIndex;
@@ -709,6 +772,7 @@ class _TimelineBlock {
       subtitle: subtitle,
       colorHex: colorHex,
       isCompleted: isCompleted,
+      busyKey: busyKey,
       event: event,
       habit: habit,
       columnIndex: columnIndex ?? this.columnIndex,

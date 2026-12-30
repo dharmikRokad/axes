@@ -216,6 +216,72 @@ abstract class _$CalendarOptionsNotifier
   }
 }
 
+/// Holds optimistic completion/edit patches for Calendar items with revision
+/// tracking so settled patches are pruned after background feed refreshes.
+
+@ProviderFor(CalendarOptimisticPatches)
+final calendarOptimisticPatchesProvider = CalendarOptimisticPatchesProvider._();
+
+/// Holds optimistic completion/edit patches for Calendar items with revision
+/// tracking so settled patches are pruned after background feed refreshes.
+final class CalendarOptimisticPatchesProvider
+    extends
+        $NotifierProvider<CalendarOptimisticPatches, CalendarOptimisticState> {
+  /// Holds optimistic completion/edit patches for Calendar items with revision
+  /// tracking so settled patches are pruned after background feed refreshes.
+  CalendarOptimisticPatchesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'calendarOptimisticPatchesProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$calendarOptimisticPatchesHash();
+
+  @$internal
+  @override
+  CalendarOptimisticPatches create() => CalendarOptimisticPatches();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CalendarOptimisticState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CalendarOptimisticState>(value),
+    );
+  }
+}
+
+String _$calendarOptimisticPatchesHash() =>
+    r'350df6f68d80764aa3203a7f58f813728e86cfb2';
+
+/// Holds optimistic completion/edit patches for Calendar items with revision
+/// tracking so settled patches are pruned after background feed refreshes.
+
+abstract class _$CalendarOptimisticPatches
+    extends $Notifier<CalendarOptimisticState> {
+  CalendarOptimisticState build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref as $Ref<CalendarOptimisticState, CalendarOptimisticState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<CalendarOptimisticState, CalendarOptimisticState>,
+              CalendarOptimisticState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// Fetches combined Events, Tasks, Habit reminder slots & Countdowns.
 
 @ProviderFor(CalendarFeedNotifier)
@@ -245,7 +311,7 @@ final class CalendarFeedNotifierProvider
 }
 
 String _$calendarFeedNotifierHash() =>
-    r'317af42b2bb149673e6d707dc46ccebcfcebb459';
+    r'a3c3168825a28ae233a064520ae61345cbb92c21';
 
 /// Fetches combined Events, Tasks, Habit reminder slots & Countdowns.
 
@@ -268,3 +334,58 @@ abstract class _$CalendarFeedNotifier
     return element.handleCreate(ref, build);
   }
 }
+
+/// Live calendar feed merged with any active optimistic completion/edit patches.
+
+@ProviderFor(effectiveCalendarFeed)
+final effectiveCalendarFeedProvider = EffectiveCalendarFeedProvider._();
+
+/// Live calendar feed merged with any active optimistic completion/edit patches.
+
+final class EffectiveCalendarFeedProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<CalendarFeedEntity>,
+          AsyncValue<CalendarFeedEntity>,
+          AsyncValue<CalendarFeedEntity>
+        >
+    with $Provider<AsyncValue<CalendarFeedEntity>> {
+  /// Live calendar feed merged with any active optimistic completion/edit patches.
+  EffectiveCalendarFeedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'effectiveCalendarFeedProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$effectiveCalendarFeedHash();
+
+  @$internal
+  @override
+  $ProviderElement<AsyncValue<CalendarFeedEntity>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AsyncValue<CalendarFeedEntity> create(Ref ref) {
+    return effectiveCalendarFeed(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<CalendarFeedEntity> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<CalendarFeedEntity>>(
+        value,
+      ),
+    );
+  }
+}
+
+String _$effectiveCalendarFeedHash() =>
+    r'0e0ddf675b112cfb6c69c2e0f0f76dc2b23babfa';

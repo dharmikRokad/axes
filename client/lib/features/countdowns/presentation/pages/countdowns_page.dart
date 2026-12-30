@@ -44,6 +44,8 @@ class CountdownsPage extends ConsumerWidget {
             ),
             Expanded(
               child: itemsAsync.when(
+                skipLoadingOnReload: true,
+                skipLoadingOnRefresh: true,
                 loading: () => const AxesLoadingView(),
                 error: (error, _) => AxesErrorView(
                   message: error.toString(),

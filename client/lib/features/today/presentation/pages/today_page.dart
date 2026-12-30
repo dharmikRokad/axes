@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:axes_client/core/extensions/context_extensions.dart';
 import 'package:axes_client/core/extensions/datetime_extensions.dart';
 import 'package:axes_client/core/extensions/spacing_extensions.dart';
+import 'package:axes_client/core/state/completion_guard_provider.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
 import 'package:axes_client/core/widgets/axes_shell_scope.dart';
@@ -13,11 +14,11 @@ import 'package:axes_client/core/widgets/axes_snackbar.dart';
 import 'package:axes_client/core/widgets/axes_state_views.dart';
 import 'package:axes_client/core/widgets/cosmic_scaffold.dart';
 import 'package:axes_client/features/auth/domain/entities/user_entity.dart';
+import 'package:axes_client/features/calendar/presentation/providers/calendar_provider.dart';
 import 'package:axes_client/features/countdowns/presentation/widgets/countdown_card.dart';
 import 'package:axes_client/features/events/domain/entities/event_entity.dart';
 import 'package:axes_client/features/events/presentation/providers/events_provider.dart';
-import 'package:axes_client/features/events/presentation/widgets/event_detail_sheet.dart';
-import 'package:axes_client/features/events/presentation/widgets/event_tile.dart';
+import 'package:axes_client/features/events/presentation/widgets/connected_event_tile.dart';
 import 'package:axes_client/features/events/presentation/widgets/quick_create_event_sheet.dart';
 import 'package:axes_client/features/habits/domain/entities/habit_entity.dart';
 import 'package:axes_client/features/habits/domain/usecases/habit_usecases.dart';
@@ -73,6 +74,8 @@ class TodayPage extends ConsumerWidget {
           : null,
       body: SafeArea(
         child: summaryAsync.when(
+          skipLoadingOnReload: true,
+          skipLoadingOnRefresh: true,
           loading: () => const AxesLoadingView(),
           error: (error, _) => AxesErrorView(
             message: error.toString(),
@@ -273,12 +276,47 @@ class _TodayContent extends ConsumerWidget {
               count: summary.habits.length,
               children: [
                 for (final habit in summary.habits)
-                  HabitCard(
-                    habit: habit,
-                    onCardTap: () => context.push('/habits/${habit.id}'),
-                    onCheckTap: () => _checkHabit(context, ref, habit),
-                    onCheckLongPress: () =>
-                        _openHabitDialog(context, ref, habit),
+                  Consumer(
+                    builder: (context, habitRef, _) {
+                      final habitKey =
+                          CompletionKeys.habitForDate(habit.id, selectedDate);
+                      final isLoading = habitRef.watch(
+                        completionGuardProvider
+                            .select((g) => g.isBusy(habitKey)),
+                      );
+                      final patch = habitRef.watch(
+                        calendarOptimisticPatchesProvider.select(
+                          (s) => s.resolveHabitPatch(
+                            habit.id,
+                            selectedDate.dateKey,
+                          ),
+                        ),
+                      );
+                      final effectiveHabit = patch == null
+                          ? habit
+                          : habit.copyWith(
+                              dateLog: (habit.dateLog ??
+                                      HabitLogEntity(
+                                        id: '',
+                                        habitId: habit.id,
+                                        ownerId: habit.ownerId,
+                                        dateKey: selectedDate.dateKey,
+                                      ))
+                                  .copyWith(
+                                completed: patch.completed,
+                                value: patch.value,
+                              ),
+                            );
+                      return HabitCard(
+                        habit: effectiveHabit,
+                        isLoading: isLoading,
+                        onCardTap: () => context.push('/habits/${habit.id}'),
+                        onCheckTap: () =>
+                            _checkHabit(context, ref, effectiveHabit),
+                        onCheckLongPress: () =>
+                            _openHabitDialog(context, ref, effectiveHabit),
+                      );
+                    },
                   ),
               ],
             ),
@@ -327,17 +365,11 @@ class _TodayContent extends ConsumerWidget {
   }) {
     return [
       for (final event in items)
-        EventTile(
+        ConnectedEventTile(
           event: event,
           list: listMap[event.listId],
-          showListColor: prefs.showListColor,
-          hideNote: prefs.hideNote,
-          completedTaskStyle: prefs.completedTaskStyle,
-          timeFormat: prefs.timeFormat,
+          prefs: prefs,
           isOverdue: isOverdue,
-          onToggleComplete: () =>
-              ref.read(eventActionsProvider.notifier).toggleComplete(event),
-          onTap: () => EventDetailSheet.show(context, event: event),
         ),
     ];
   }
@@ -387,7 +419,7 @@ class _TodayContent extends ConsumerWidget {
 
     final result = await ref.read(habitsProvider.notifier).logHabit(params);
     if (!context.mounted) return;
-    result.fold(
+    result?.fold(
       (f) => AxesSnackBar.error(context, f.message),
       (_) {},
     );
@@ -411,7 +443,7 @@ class _TodayContent extends ConsumerWidget {
           ),
         );
     if (!context.mounted) return;
-    result.fold(
+    result?.fold(
       (f) => AxesSnackBar.error(context, f.message),
       (_) {},
     );

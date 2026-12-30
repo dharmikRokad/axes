@@ -16,11 +16,15 @@ class CreateEventParams {
     this.hasTime = false,
     this.allDay = false,
     this.timezone = 'UTC',
+    this.isCompleted = false,
     this.tags = const [],
     this.subtasks = const [],
     this.attachments = const [],
     this.isNote = false,
+    this.baseEventId,
     this.recurrenceRule,
+    this.isException = false,
+    this.recurrenceExceptionDate,
     this.reminders = const [],
   });
 
@@ -35,11 +39,15 @@ class CreateEventParams {
   final bool hasTime;
   final bool allDay;
   final String timezone;
+  final bool isCompleted;
   final List<String> tags;
   final List<SubtaskEntity> subtasks;
   final List<EventAttachmentEntity> attachments;
   final bool isNote;
+  final String? baseEventId;
   final String? recurrenceRule;
+  final bool isException;
+  final DateTime? recurrenceExceptionDate;
   final List<Map<String, dynamic>> reminders;
 }
 

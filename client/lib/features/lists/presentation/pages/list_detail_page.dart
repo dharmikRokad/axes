@@ -13,8 +13,7 @@ import 'package:axes_client/core/widgets/cosmic_scaffold.dart';
 import 'package:axes_client/features/auth/domain/entities/user_entity.dart';
 import 'package:axes_client/features/events/domain/entities/event_entity.dart';
 import 'package:axes_client/features/events/presentation/providers/events_provider.dart';
-import 'package:axes_client/features/events/presentation/widgets/event_detail_sheet.dart';
-import 'package:axes_client/features/events/presentation/widgets/event_tile.dart';
+import 'package:axes_client/features/events/presentation/widgets/connected_event_tile.dart';
 import 'package:axes_client/features/events/presentation/widgets/quick_create_event_sheet.dart';
 import 'package:axes_client/features/lists/domain/entities/calendar_list_entity.dart';
 import 'package:axes_client/features/lists/presentation/providers/lists_provider.dart';
@@ -113,6 +112,8 @@ class _ListDetailPageState extends ConsumerState<ListDetailPage> {
           : null,
       body: SafeArea(
         child: eventsAsync.when(
+          skipLoadingOnReload: true,
+          skipLoadingOnRefresh: true,
           loading: () => const AxesLoadingView(),
           error: (error, _) => AxesErrorView(
             message: error.toString(),
@@ -192,16 +193,10 @@ class _ListStandardView extends ConsumerWidget {
         ),
         children: [
           for (final item in active) ...[
-            EventTile(
+            ConnectedEventTile(
               event: item,
               list: list,
-              showListColor: prefs.showListColor,
-              hideNote: prefs.hideNote,
-              completedTaskStyle: prefs.completedTaskStyle,
-              timeFormat: prefs.timeFormat,
-              onToggleComplete: () =>
-                  ref.read(eventActionsProvider.notifier).toggleComplete(item),
-              onTap: () => EventDetailSheet.show(context, event: item),
+              prefs: prefs,
             ),
             AppSpacing.sm.vBox,
           ],
@@ -212,17 +207,10 @@ class _ListStandardView extends ConsumerWidget {
               initiallyExpanded: false,
               children: [
                 for (final item in completed)
-                  EventTile(
+                  ConnectedEventTile(
                     event: item,
                     list: list,
-                    showListColor: prefs.showListColor,
-                    hideNote: prefs.hideNote,
-                    completedTaskStyle: prefs.completedTaskStyle,
-                    timeFormat: prefs.timeFormat,
-                    onToggleComplete: () => ref
-                        .read(eventActionsProvider.notifier)
-                        .toggleComplete(item),
-                    onTap: () => EventDetailSheet.show(context, event: item),
+                    prefs: prefs,
                   ),
               ],
             ),
@@ -286,17 +274,10 @@ class _ListKanbanView extends ConsumerWidget {
                     separatorBuilder: (_, _) => AppSpacing.sm.vBox,
                     itemBuilder: (context, i) {
                       final item = columnItems[i];
-                      return EventTile(
+                      return ConnectedEventTile(
                         event: item,
                         list: list,
-                        showListColor: prefs.showListColor,
-                        hideNote: prefs.hideNote,
-                        completedTaskStyle: prefs.completedTaskStyle,
-                        timeFormat: prefs.timeFormat,
-                        onToggleComplete: () => ref
-                            .read(eventActionsProvider.notifier)
-                            .toggleComplete(item),
-                        onTap: () => EventDetailSheet.show(context, event: item),
+                        prefs: prefs,
                       );
                     },
                   ),
@@ -359,16 +340,10 @@ class _ListTimelineView extends ConsumerWidget {
               ),
               AppSpacing.xs.vBox,
             ],
-            EventTile(
+            ConnectedEventTile(
               event: item,
               list: list,
-              showListColor: prefs.showListColor,
-              hideNote: prefs.hideNote,
-              completedTaskStyle: prefs.completedTaskStyle,
-              timeFormat: prefs.timeFormat,
-              onToggleComplete: () =>
-                  ref.read(eventActionsProvider.notifier).toggleComplete(item),
-              onTap: () => EventDetailSheet.show(context, event: item),
+              prefs: prefs,
             ),
             AppSpacing.sm.vBox,
           ],

@@ -97,6 +97,13 @@ class EventRemoteDataSourceImpl implements EventRemoteDataSource {
               .map((a) => EventAttachmentModel.fromEntity(a).toJson())
               .toList(),
           'isNote': params.isNote,
+          if (params.isCompleted) 'isCompleted': true,
+          if (params.baseEventId != null && params.baseEventId!.isNotEmpty)
+            'baseEventId': params.baseEventId,
+          if (params.isException) 'isException': true,
+          if (params.recurrenceExceptionDate != null)
+            'recurrenceExceptionDate':
+                params.recurrenceExceptionDate!.toUtc().toIso8601String(),
           if (params.recurrenceRule != null && params.recurrenceRule!.isNotEmpty)
             'recurrenceRule': params.recurrenceRule,
           'reminders': params.reminders,

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:axes_client/core/extensions/context_extensions.dart';
 import 'package:axes_client/core/extensions/datetime_extensions.dart';
 import 'package:axes_client/core/extensions/spacing_extensions.dart';
+import 'package:axes_client/core/state/completion_guard_provider.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
 import 'package:axes_client/core/widgets/axes_shell_scope.dart';
@@ -79,6 +80,8 @@ class HabitsPage extends ConsumerWidget {
             ),
             Expanded(
               child: habitsAsync.when(
+                skipLoadingOnReload: true,
+                skipLoadingOnRefresh: true,
                 loading: () => const AxesLoadingView(),
                 error: (error, _) => AxesErrorView(
                   message: error.toString(),
@@ -251,12 +254,22 @@ class _HabitSectionList extends ConsumerWidget {
             count: items.length,
             children: [
               for (final habit in items)
-                HabitCard(
-                  habit: habit,
-                  onCardTap: () => context.push('/habits/${habit.id}'),
-                  onCheckTap: () => _handleQuickCheck(context, ref, habit),
-                  onCheckLongPress: () =>
-                      _openGoalDialog(context, ref, habit),
+                Consumer(
+                  builder: (context, habitRef, _) {
+                    final habitKey =
+                        CompletionKeys.habitForDate(habit.id, selectedDate);
+                    final isLoading = habitRef.watch(
+                      completionGuardProvider.select((g) => g.isBusy(habitKey)),
+                    );
+                    return HabitCard(
+                      habit: habit,
+                      isLoading: isLoading,
+                      onCardTap: () => context.push('/habits/${habit.id}'),
+                      onCheckTap: () => _handleQuickCheck(context, ref, habit),
+                      onCheckLongPress: () =>
+                          _openGoalDialog(context, ref, habit),
+                    );
+                  },
                 ),
             ],
           );
@@ -294,7 +307,7 @@ class _HabitSectionList extends ConsumerWidget {
 
     final result = await ref.read(habitsProvider.notifier).logHabit(params);
     if (!context.mounted) return;
-    result.fold(
+    result?.fold(
       (failure) => AxesSnackBar.error(context, failure.message),
       (_) {},
     );
@@ -318,7 +331,7 @@ class _HabitSectionList extends ConsumerWidget {
           ),
         );
     if (!context.mounted) return;
-    result.fold(
+    result?.fold(
       (failure) => AxesSnackBar.error(context, failure.message),
       (_) {},
     );

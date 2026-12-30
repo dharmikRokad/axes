@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:axes_client/core/error/failures.dart';
+import 'package:axes_client/core/state/completion_guard_provider.dart';
+import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/usecases/usecase.dart';
 import 'package:axes_client/features/auth/domain/entities/user_entity.dart';
 import 'package:axes_client/features/auth/domain/usecases/auth_usecases.dart';
@@ -16,6 +20,7 @@ import 'package:axes_client/features/countdowns/domain/entities/countdown_entity
 import 'package:axes_client/features/countdowns/domain/usecases/countdown_usecases.dart';
 import 'package:axes_client/features/countdowns/presentation/providers/countdowns_provider.dart';
 import 'package:axes_client/features/events/domain/entities/event_entity.dart';
+import 'package:axes_client/features/events/domain/repositories/event_repository.dart';
 import 'package:axes_client/features/events/domain/usecases/event_usecases.dart';
 import 'package:axes_client/features/events/presentation/providers/events_provider.dart';
 import 'package:axes_client/features/habits/domain/entities/habit_entity.dart';
@@ -57,6 +62,10 @@ class _MockGetCalendarFeedUseCase extends Mock
 
 class _MockPostponeEventsUseCase extends Mock implements PostponeEventsUseCase {}
 
+class _MockCreateEventUseCase extends Mock implements CreateEventUseCase {}
+
+class _MockUpdateEventUseCase extends Mock implements UpdateEventUseCase {}
+
 class _MockUpdatePreferencesUseCase extends Mock
     implements UpdatePreferencesUseCase {}
 
@@ -92,6 +101,8 @@ void main() {
       ),
     );
     registerFallbackValue(PostponeEventsParams(targetDate: DateTime(2026)));
+    registerFallbackValue(const CreateEventParams(title: 'fallback'));
+    registerFallbackValue(const UpdateEventParams(id: 'fallback'));
   });
 
   group('AuthNotifier', () {
@@ -350,6 +361,236 @@ void main() {
       await container.read(onboardingProvider.notifier).completeOnboarding();
       expect(container.read(onboardingProvider).value, isTrue);
       verify(() => complete(any())).called(1);
+    });
+  });
+
+  group('Calendar optimistic & recurring completion', () {
+    test('toggleComplete handles concrete and recurring occurrences and rolls back on failure', () async {
+      final getCurrent = _MockGetCurrentUserUseCase();
+      final getCached = _MockGetCachedPreferencesUseCase();
+      final getLists = _MockGetListsUseCase();
+      final getFeed = _MockGetCalendarFeedUseCase();
+      final createEvent = _MockCreateEventUseCase();
+      final updateEvent = _MockUpdateEventUseCase();
+
+      const iso = '2026-12-30T09:00:00.000Z';
+      final recurringOcc = EventEntity(
+        id: 'master1_$iso',
+        ownerId: 'user-1',
+        listId: 'list-1',
+        title: 'Daily Standup',
+        type: EventType.event,
+        startDateTime: DateTime.parse(iso).toLocal(),
+        hasTime: true,
+        baseEventId: 'master1',
+        recurrenceRule: 'FREQ=DAILY',
+      );
+      final concreteTask = EventEntity(
+        id: 'task-1',
+        ownerId: 'user-1',
+        listId: 'list-1',
+        title: 'Buy milk',
+        type: EventType.task,
+        startDateTime: DateTime(2026, 12, 30, 18, 0),
+        hasTime: true,
+      );
+
+      var feedLoadCount = 0;
+      when(() => getCurrent(any())).thenAnswer((_) async => right(testUser));
+      when(() => getCached(any()))
+          .thenAnswer((_) async => right(const UserPreferencesEntity()));
+      when(() => getLists(any())).thenAnswer(
+        (_) async => right([
+          const CalendarListEntity(
+            id: 'list-1',
+            ownerId: 'user-1',
+            name: 'Inbox',
+            isInbox: true,
+          ),
+        ]),
+      );
+      when(() => getFeed(any())).thenAnswer((_) async {
+        feedLoadCount++;
+        return right(
+          CalendarFeedEntity(
+            from: DateTime(2026, 12, 1),
+            to: DateTime(2026, 12, 31),
+            events: [recurringOcc, concreteTask],
+          ),
+        );
+      });
+
+      when(() => createEvent(any())).thenAnswer((inv) async {
+        final params = inv.positionalArguments.first as CreateEventParams;
+        return right(
+          recurringOcc.copyWith(
+            id: 'exception-1',
+            isException: params.isException,
+            isCompleted: params.isCompleted,
+            recurrenceRule: null,
+          ),
+        );
+      });
+
+      when(() => updateEvent(any())).thenAnswer(
+        (_) async => left(const NetworkFailure('Offline')),
+      );
+
+      final container = ProviderContainer.test(
+        overrides: [
+          getCurrentUserUseCaseProvider.overrideWithValue(getCurrent),
+          getCachedPreferencesUseCaseProvider.overrideWithValue(getCached),
+          getListsUseCaseProvider.overrideWithValue(getLists),
+          getCalendarFeedUseCaseProvider.overrideWithValue(getFeed),
+          createEventUseCaseProvider.overrideWithValue(createEvent),
+          updateEventUseCaseProvider.overrideWithValue(updateEvent),
+        ],
+      );
+
+      await container.read(authProvider.future);
+      await container.read(calendarFeedProvider.future);
+      expect(feedLoadCount, 1);
+
+      // 1) Recurring occurrence toggles via createEvent exception, not 404 PATCH.
+      final recErr = await container
+          .read(eventActionsProvider.notifier)
+          .toggleComplete(recurringOcc);
+      expect(recErr, isNull);
+
+      final createdCaptured = verify(() => createEvent(captureAny()))
+          .captured
+          .single as CreateEventParams;
+      expect(createdCaptured.isException, isTrue);
+      expect(createdCaptured.baseEventId, 'master1');
+      expect(createdCaptured.isCompleted, isTrue);
+      verifyNever(() => updateEvent(any()));
+
+      final feedAfterRec = container.read(effectiveCalendarFeedProvider).value!;
+      final updatedRec =
+          feedAfterRec.events.firstWhere((e) => e.id == 'exception-1');
+      expect(updatedRec.isCompleted, isTrue);
+
+      // 2) Failed concrete toggle rolls back optimistic change in feed.
+      final failErr = await container
+          .read(eventActionsProvider.notifier)
+          .toggleComplete(concreteTask);
+      expect(failErr, isA<NetworkFailure>());
+      final rolledBack = container
+          .read(effectiveCalendarFeedProvider)
+          .value!
+          .events
+          .firstWhere((e) => e.id == 'task-1');
+      expect(rolledBack.isCompleted, isFalse);
+    });
+
+    test(
+        'CompletionGuard debounces rapid taps and prevents duplicate in-flight API calls',
+        () async {
+      final getCurrent = _MockGetCurrentUserUseCase();
+      final updateEvent = _MockUpdateEventUseCase();
+      final logHabit = _MockLogHabitUseCase();
+
+      when(() => getCurrent(any())).thenAnswer((_) async => right(testUser));
+
+      final eventCompleter = Completer<Either<Failure, EventEntity>>();
+      final habitCompleter = Completer<Either<Failure, HabitLogResult>>();
+
+      const task = EventEntity(
+        id: 't-slow',
+        ownerId: 'user-1',
+        listId: 'list-1',
+        title: 'Slow Render Task',
+        type: EventType.task,
+      );
+
+      when(() => updateEvent(any())).thenAnswer((_) => eventCompleter.future);
+      when(() => logHabit(any())).thenAnswer((_) => habitCompleter.future);
+
+      final container = ProviderContainer.test(
+        overrides: [
+          getCurrentUserUseCaseProvider.overrideWithValue(getCurrent),
+          updateEventUseCaseProvider.overrideWithValue(updateEvent),
+          logHabitUseCaseProvider.overrideWithValue(logHabit),
+        ],
+      );
+
+      await container.read(authProvider.future);
+      final eventKey = CompletionKeys.event(task);
+      final habitKey = CompletionKeys.habit('h-slow', '2026-12-30');
+
+      // Fire 3 concurrent taps on the same task while Render request is pending.
+      final f1 = container.read(eventActionsProvider.notifier).toggleComplete(task);
+      expect(container.read(completionGuardProvider).isBusy(eventKey), isTrue);
+      final f2 = container.read(eventActionsProvider.notifier).toggleComplete(task);
+      final f3 = container.read(eventActionsProvider.notifier).toggleComplete(task);
+
+      verify(() => updateEvent(any())).called(1);
+
+      eventCompleter.complete(right(task.copyWith(isCompleted: true)));
+      await Future.wait([f1, f2, f3]);
+      expect(container.read(completionGuardProvider).isBusy(eventKey), isFalse);
+
+      // Immediate post-completion tap is still gated by cooldown debounce.
+      await container.read(eventActionsProvider.notifier).toggleComplete(task);
+      verifyNever(() => updateEvent(any()));
+
+      // Same concurrent protection for Habit logging.
+      final h1 = container.read(habitsProvider.notifier).logHabit(
+            const LogHabitParams(
+              habitId: 'h-slow',
+              dateKey: '2026-12-30',
+              completed: true,
+              value: 1,
+            ),
+          );
+      expect(container.read(completionGuardProvider).isBusy(habitKey), isTrue);
+      final h2 = container.read(habitsProvider.notifier).logHabit(
+            const LogHabitParams(
+              habitId: 'h-slow',
+              dateKey: '2026-12-30',
+              completed: true,
+              value: 1,
+            ),
+          );
+      verify(() => logHabit(any())).called(1);
+
+      habitCompleter.complete(
+        right(
+          const HabitLogResult(
+            log: HabitLogEntity(
+              id: 'log-slow',
+              habitId: 'h-slow',
+              ownerId: 'user-1',
+              dateKey: '2026-12-30',
+              value: 1,
+              completed: true,
+            ),
+            currentStreak: 1,
+          ),
+        ),
+      );
+      await Future.wait([h1, h2]);
+      expect(container.read(completionGuardProvider).isBusy(habitKey), isFalse);
+
+      // Verify cooldown time boundary directly via guard notifier.
+      final guard = container.read(completionGuardProvider.notifier);
+      final t0 = DateTime(2026, 12, 30, 12, 0, 0, 0);
+      expect(guard.tryAcquire('k1', now: t0), isTrue);
+      guard.release('k1', recordCooldown: true, now: t0);
+      expect(
+        guard.tryAcquire(
+          'k1',
+          now: t0.add(const Duration(milliseconds: 200)),
+        ),
+        isFalse,
+      );
+      expect(
+        guard.tryAcquire(
+          'k1',
+          now: t0.add(AppDurations.tapDebounce),
+        ),
+        isTrue,
+      );
     });
   });
 }

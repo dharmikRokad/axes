@@ -6,6 +6,7 @@ import 'package:axes_client/core/extensions/widget_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_badges.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
+import 'package:axes_client/core/widgets/axes_completion_spinner.dart';
 import 'package:axes_client/features/habits/domain/entities/habit_entity.dart';
 
 /// Reusable Habit check-in row shared between HabitsPage and TodayPage.
@@ -16,12 +17,14 @@ class HabitCard extends StatelessWidget {
     required this.onCheckTap,
     required this.onCardTap,
     this.onCheckLongPress,
+    this.isLoading = false,
   });
 
   final HabitEntity habit;
   final VoidCallback onCheckTap;
   final VoidCallback onCardTap;
   final VoidCallback? onCheckLongPress;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +64,7 @@ class HabitCard extends StatelessWidget {
             AppSpacing.xs.hBox,
             _HabitCheckCircle(
               isDone: isDone,
+              isLoading: isLoading,
               accent: accent,
               onTap: onCheckTap,
               onLongPress: onCheckLongPress,
@@ -201,12 +205,14 @@ class _HabitStreakChip extends StatelessWidget {
 class _HabitCheckCircle extends StatelessWidget {
   const _HabitCheckCircle({
     required this.isDone,
+    required this.isLoading,
     required this.accent,
     required this.onTap,
     this.onLongPress,
   });
 
   final bool isDone;
+  final bool isLoading;
   final Color accent;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
@@ -214,12 +220,15 @@ class _HabitCheckCircle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: isDone ? 'Uncheck habit' : 'Check in habit',
+      label: isLoading
+          ? 'Updating habit'
+          : (isDone ? 'Uncheck habit' : 'Check in habit'),
+      enabled: !isLoading,
       button: true,
       child: InkWell(
         customBorder: const CircleBorder(),
-        onTap: onTap,
-        onLongPress: onLongPress,
+        onTap: isLoading ? () {} : onTap,
+        onLongPress: isLoading ? () {} : onLongPress,
         child: SizedBox(
           width: AppSizes.minTouchTarget,
           height: AppSizes.minTouchTarget,
@@ -229,27 +238,41 @@ class _HabitCheckCircle extends StatelessWidget {
               width: 28,
               height: 28,
               decoration: BoxDecoration(
-                color: isDone ? accent : Colors.transparent,
+                color: !isLoading && isDone ? accent : Colors.transparent,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isDone ? accent : context.color.outline,
+                  color: (isDone || isLoading)
+                      ? accent
+                      : context.color.outline,
                   width: 2,
                 ),
               ),
-              child: isDone
-                  ? Icon(
-                      Icons.check_rounded,
-                      size: 16,
-                      color: ColorScheme.fromSeed(
-                        seedColor: accent,
-                        brightness: ThemeData.estimateBrightnessForColor(accent),
-                      ).onPrimary,
-                    )
-                  : Icon(
-                      Icons.add_rounded,
-                      size: 16,
-                      color: context.color.onSurfaceVariant,
-                    ),
+              child: AnimatedSwitcher(
+                duration: AppDurations.fast,
+                child: isLoading
+                    ? AxesCompletionSpinner(
+                        key: const ValueKey('loading'),
+                        size: AppSizes.spinnerSm,
+                        color: accent,
+                      )
+                    : isDone
+                        ? Icon(
+                            Icons.check_rounded,
+                            key: const ValueKey('done'),
+                            size: 16,
+                            color: ColorScheme.fromSeed(
+                              seedColor: accent,
+                              brightness:
+                                  ThemeData.estimateBrightnessForColor(accent),
+                            ).onPrimary,
+                          )
+                        : Icon(
+                            Icons.add_rounded,
+                            key: const ValueKey('idle'),
+                            size: 16,
+                            color: context.color.onSurfaceVariant,
+                          ),
+              ),
             ).centered(),
           ),
         ),

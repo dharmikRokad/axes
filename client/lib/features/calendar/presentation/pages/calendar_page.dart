@@ -33,7 +33,7 @@ class CalendarPage extends ConsumerWidget {
     final mode = ref.watch(calendarViewModeProvider);
     final focusDate = ref.watch(calendarFocusDateProvider);
     final options = ref.watch(calendarOptionsProvider);
-    final feedAsync = ref.watch(calendarFeedProvider);
+    final feedAsync = ref.watch(effectiveCalendarFeedProvider);
     final lists =
         ref.watch(listsProvider).value ?? const <CalendarListEntity>[];
     final listsById = {for (final l in lists) l.id: l};
@@ -125,6 +125,8 @@ class CalendarPage extends ConsumerWidget {
           : null,
       body: SafeArea(
         child: feedAsync.when(
+          skipLoadingOnReload: true,
+          skipLoadingOnRefresh: true,
           loading: () => const AxesLoadingView(),
           error: (error, _) => AxesErrorView(
             message: error.toString(),

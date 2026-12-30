@@ -6,9 +6,11 @@ import 'package:intl/intl.dart';
 import 'package:axes_client/core/extensions/context_extensions.dart';
 import 'package:axes_client/core/extensions/datetime_extensions.dart';
 import 'package:axes_client/core/extensions/spacing_extensions.dart';
+import 'package:axes_client/core/state/completion_guard_provider.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_badges.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
+import 'package:axes_client/core/widgets/axes_completion_spinner.dart';
 import 'package:axes_client/core/widgets/axes_snackbar.dart';
 import 'package:axes_client/core/widgets/axes_state_views.dart';
 import 'package:axes_client/core/widgets/cosmic_scaffold.dart';
@@ -30,6 +32,8 @@ class HabitDetailPage extends ConsumerWidget {
     final habitAsync = ref.watch(habitDetailProvider(habitId));
 
     return habitAsync.when(
+      skipLoadingOnReload: true,
+      skipLoadingOnRefresh: true,
       loading: () => const CosmicScaffold(body: AxesLoadingView()),
       error: (error, _) => CosmicScaffold(
         appBar: AppBar(title: const Text('Habit')),
@@ -63,10 +67,25 @@ class HabitDetailPage extends ConsumerWidget {
             ),
           ],
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => _logToday(context, ref, habit),
-          icon: const Icon(Icons.check_rounded),
-          label: const Text('Log Today'),
+        floatingActionButton: Consumer(
+          builder: (context, fabRef, _) {
+            final lockKey =
+                CompletionKeys.habitForDate(habit.id, DateTime.now());
+            final isBusy = fabRef.watch(
+              completionGuardProvider.select((g) => g.isBusy(lockKey)),
+            );
+            return FloatingActionButton.extended(
+              shape: const StadiumBorder(),
+              onPressed: isBusy ? () {} : () => _logToday(context, ref, habit),
+              icon: isBusy
+                  ? AxesCompletionSpinner(
+                      size: AppSizes.spinnerSm,
+                      color: context.color.onPrimary,
+                    )
+                  : const Icon(Icons.check_rounded),
+              label: Text(isBusy ? 'Saving...' : 'Log Today'),
+            );
+          },
         ),
         body: SafeArea(
           child: ListView(
@@ -105,7 +124,7 @@ class HabitDetailPage extends ConsumerWidget {
           ),
         );
     if (!context.mounted) return;
-    res.fold(
+    res?.fold(
       (f) => AxesSnackBar.error(context, f.message),
       (_) {},
     );

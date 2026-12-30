@@ -7,6 +7,7 @@ import 'package:axes_client/core/extensions/widget_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_badges.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
+import 'package:axes_client/core/widgets/axes_completion_spinner.dart';
 import 'package:axes_client/features/events/domain/entities/event_entity.dart';
 import 'package:axes_client/features/lists/domain/entities/calendar_list_entity.dart';
 
@@ -23,6 +24,7 @@ class EventTile extends StatelessWidget {
     this.completedTaskStyle = 'default',
     this.timeFormat = 'system',
     this.isOverdue = false,
+    this.isToggling = false,
   });
 
   final EventEntity event;
@@ -34,6 +36,7 @@ class EventTile extends StatelessWidget {
   final String completedTaskStyle;
   final String timeFormat;
   final bool isOverdue;
+  final bool isToggling;
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +79,7 @@ class EventTile extends StatelessWidget {
                     _EventCheckButton(
                       isCompleted: event.isCompleted,
                       priority: event.priority,
+                      isToggling: isToggling,
                       onPressed: onToggleComplete,
                     ),
                     Expanded(
@@ -109,11 +113,13 @@ class _EventCheckButton extends StatelessWidget {
   const _EventCheckButton({
     required this.isCompleted,
     required this.priority,
+    required this.isToggling,
     required this.onPressed,
   });
 
   final bool isCompleted;
   final EventPriority priority;
+  final bool isToggling;
   final VoidCallback onPressed;
 
   @override
@@ -127,34 +133,51 @@ class _EventCheckButton extends StatelessWidget {
     };
 
     return Semantics(
-      label: isCompleted ? 'Mark incomplete' : 'Mark complete',
+      label: isToggling
+          ? 'Updating item'
+          : (isCompleted ? 'Mark incomplete' : 'Mark complete'),
+      enabled: !isToggling,
       button: true,
       child: InkWell(
         customBorder: const CircleBorder(),
-        onTap: onPressed,
+        onTap: isToggling ? () {} : onPressed,
         child: SizedBox(
           width: AppSizes.minTouchTarget,
           height: AppSizes.minTouchTarget,
           child: Center(
-            child: AnimatedContainer(
+            child: AnimatedSwitcher(
               duration: AppDurations.fast,
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                color: isCompleted ? context.color.primary : Colors.transparent,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: isCompleted ? context.color.primary : borderColor,
-                  width: 2,
-                ),
-              ),
-              child: isCompleted
-                  ? Icon(
-                      Icons.check_rounded,
-                      size: 14,
-                      color: context.color.onPrimary,
+              child: isToggling
+                  ? AxesCompletionSpinner(
+                      key: const ValueKey('toggling'),
+                      size: AppSizes.spinnerSm,
+                      color: borderColor,
                     )
-                  : null,
+                  : AnimatedContainer(
+                      key: ValueKey('check_$isCompleted'),
+                      duration: AppDurations.fast,
+                      width: 22,
+                      height: 22,
+                      decoration: BoxDecoration(
+                        color: isCompleted
+                            ? context.color.primary
+                            : Colors.transparent,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isCompleted
+                              ? context.color.primary
+                              : borderColor,
+                          width: 2,
+                        ),
+                      ),
+                      child: isCompleted
+                          ? Icon(
+                              Icons.check_rounded,
+                              size: 14,
+                              color: context.color.onPrimary,
+                            )
+                          : null,
+                    ),
             ),
           ),
         ),
