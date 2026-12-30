@@ -5,7 +5,7 @@ import 'package:axes_client/core/theme/app_tokens.dart';
 
 /// Color series options shown in Appearance Settings.
 enum ColorSeriesPreset {
-  defaultSeries('default', 'Default', Color(0xFF4F6EF7)),
+  defaultSeries('default', 'Default', Color(0xFF7B61FF)),
   teal('teal', 'Teal', Color(0xFF38BDF8)),
   turquoise('turquoise', 'Turquoise', Color(0xFF2DD4BF)),
   matcha('matcha', 'Matcha', Color(0xFF84CC16)),
@@ -34,11 +34,8 @@ enum ColorSeriesPreset {
   }
 }
 
-/// Centralized Material 3 theme builder.
+/// Centralized Material 3 Cosmo Glass theme builder.
 abstract final class AppTheme {
-  static const Color _lightScaffold = Color(0xFFF6F7FB);
-  static const Color _darkScaffold = Color(0xFF0D0E11);
-
   /// Resolves a persisted [themeModeKey] into Flutter's [ThemeMode].
   static ThemeMode parseThemeMode(String key) {
     return switch (key) {
@@ -57,7 +54,8 @@ abstract final class AppTheme {
     };
   }
 
-  /// Builds a light or dark Material 3 [ThemeData] for [colorSeriesKey].
+  /// Builds a light (Dawn Cosmo) or dark (Twilight Cosmo) Material 3 [ThemeData]
+  /// for [colorSeriesKey].
   static ThemeData buildTheme({
     required Brightness brightness,
     required String colorSeriesKey,
@@ -73,12 +71,17 @@ abstract final class AppTheme {
 
     final colorScheme = baseScheme.copyWith(
       primary: preset.seedColor,
-      surface: isDark ? appColors.cardSurface : Colors.white,
+      surface: appColors.glassOverlaySurface,
       surfaceContainerHighest: appColors.subtleSurface,
+      onSurface: isDark ? CosmicColors.textPrimary : CosmicColors.lightOnSurface,
+      onSurfaceVariant:
+          isDark ? CosmicColors.textSecondary : CosmicColors.lightOnSurfaceMuted,
       outline: appColors.cardBorder,
+      shadow: appColors.glassShadow,
     );
 
-    final scaffoldColor = isDark ? _darkScaffold : _lightScaffold;
+    final scaffoldColor =
+        isDark ? CosmicColors.skyTop : CosmicColors.lightSkyTop;
 
     return ThemeData(
       useMaterial3: true,
@@ -87,11 +90,21 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: scaffoldColor,
       extensions: [appColors],
       appBarTheme: AppBarTheme(
-        backgroundColor: scaffoldColor,
+        backgroundColor: Colors.transparent,
         foregroundColor: colorScheme.onSurface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
+      ),
+      drawerTheme: DrawerThemeData(
+        backgroundColor: appColors.glassOverlaySurface,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.horizontal(
+            right: Radius.circular(AppRadius.glass),
+          ),
+        ),
       ),
       cardTheme: CardThemeData(
         color: appColors.cardSurface,
@@ -104,35 +117,54 @@ abstract final class AppTheme {
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: appColors.cardSurface,
+        backgroundColor: appColors.glassOverlaySurface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.large),
+          borderRadius: BorderRadius.circular(AppRadius.glass),
+          side: BorderSide(color: appColors.glassHighlight),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: appColors.cardSurface,
+        backgroundColor: appColors.glassOverlaySurface,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppRadius.large),
+        dragHandleColor: colorScheme.onSurfaceVariant.withValues(alpha: 0.45),
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppRadius.glass),
           ),
+          side: BorderSide(color: appColors.cardBorder),
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: appColors.glassOverlaySurface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          side: BorderSide(color: appColors.cardBorder),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: appColors.subtleSurface,
+        selectedColor: colorScheme.primary.withValues(alpha: 0.22),
+        side: BorderSide(color: appColors.cardBorder),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.pill),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: appColors.subtleSurface,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.small),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          borderSide: BorderSide(color: appColors.cardBorder),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.small),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           borderSide: BorderSide(color: appColors.cardBorder),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.small),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
         ),
       ),
@@ -140,7 +172,7 @@ abstract final class AppTheme {
         style: FilledButton.styleFrom(
           minimumSize: const Size(0, AppSizes.minTouchTarget),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.small),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
           ),
         ),
       ),
@@ -148,24 +180,42 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, AppSizes.minTouchTarget),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.small),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
           ),
           side: BorderSide(color: appColors.cardBorder),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return colorScheme.primary.withValues(alpha: 0.22);
+            }
+            return appColors.subtleSurface;
+          }),
+          side: WidgetStatePropertyAll(
+            BorderSide(color: appColors.cardBorder),
+          ),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: appColors.cardSurface,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: colorScheme.primary.withValues(alpha: 0.16),
+        indicatorColor: colorScheme.primary.withValues(alpha: 0.20),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: appColors.cardSurface,
-        indicatorColor: colorScheme.primary.withValues(alpha: 0.16),
+        indicatorColor: colorScheme.primary.withValues(alpha: 0.20),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: colorScheme.primary,
         foregroundColor: colorScheme.onPrimary,
         shape: const CircleBorder(),
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        behavior: SnackBarBehavior.floating,
       ),
       dividerTheme: DividerThemeData(
         color: appColors.cardBorder,

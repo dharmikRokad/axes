@@ -6,6 +6,7 @@ import 'package:axes_client/core/extensions/spacing_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_shell_scope.dart';
 import 'package:axes_client/core/widgets/axes_state_views.dart';
+import 'package:axes_client/core/widgets/cosmic_scaffold.dart';
 import 'package:axes_client/features/countdowns/domain/entities/countdown_entity.dart';
 import 'package:axes_client/features/countdowns/presentation/providers/countdowns_provider.dart';
 import 'package:axes_client/features/countdowns/presentation/widgets/countdown_card.dart';
@@ -20,7 +21,8 @@ class CountdownsPage extends ConsumerWidget {
     final activeFilter = ref.watch(countdownTypeFilterProvider);
     final itemsAsync = ref.watch(countdownsProvider);
 
-    return Scaffold(
+    return CosmicScaffold(
+      pageProgress: 1.65,
       appBar: AppBar(
         leading: AxesShellScope.leadingDrawerButton(context),
         title: const Text('Countdowns'),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:axes_client/core/extensions/spacing_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
+import 'package:axes_client/core/widgets/cosmic_scaffold.dart';
 import 'package:axes_client/features/auth/domain/entities/user_entity.dart';
 import 'package:axes_client/features/auth/presentation/providers/auth_provider.dart';
 import 'package:axes_client/features/settings/presentation/providers/settings_provider.dart';
@@ -32,7 +33,8 @@ class DateTimeSettingsPage extends ConsumerWidget {
     );
     final notifier = ref.read(settingsProvider.notifier);
 
-    return Scaffold(
+    return CosmicScaffold(
+      pageProgress: 1.85,
       appBar: AppBar(title: const Text('Date & Time')),
       body: SafeArea(
         child: ListView(

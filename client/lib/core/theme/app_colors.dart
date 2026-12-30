@@ -7,6 +7,9 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.cardSurface,
     required this.cardBorder,
     required this.subtleSurface,
+    required this.glassOverlaySurface,
+    required this.glassHighlight,
+    required this.glassShadow,
     required this.success,
     required this.warning,
     required this.priorityHigh,
@@ -20,6 +23,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color cardSurface;
   final Color cardBorder;
   final Color subtleSurface;
+  final Color glassOverlaySurface;
+  final Color glassHighlight;
+  final Color glassShadow;
   final Color success;
   final Color warning;
   final Color priorityHigh;
@@ -30,30 +36,36 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color overdueText;
 
   static const AppColors light = AppColors(
-    cardSurface: Color(0xFFFFFFFF),
-    cardBorder: Color(0xFFE2E8F0),
-    subtleSurface: Color(0xFFF1F5F9),
+    cardSurface: Color(0xB8FFFFFF),
+    cardBorder: Color(0xB8FFFFFF),
+    subtleSurface: Color(0x8CF5F0FF),
+    glassOverlaySurface: Color(0xEAFAF7FF),
+    glassHighlight: Color(0xE6FFFFFF),
+    glassShadow: Color(0x1E2E1065),
     success: Color(0xFF16A34A),
     warning: Color(0xFFD97706),
     priorityHigh: Color(0xFFDC2626),
     priorityMedium: Color(0xFFF59E0B),
     priorityLow: Color(0xFF2563EB),
     streakAccent: Color(0xFFF97316),
-    completedText: Color(0xFF94A3B8),
+    completedText: Color(0xFF64748B),
     overdueText: Color(0xFFDC2626),
   );
 
   static const AppColors dark = AppColors(
-    cardSurface: Color(0xFF18191D),
-    cardBorder: Color(0xFF272930),
-    subtleSurface: Color(0xFF22242A),
+    cardSurface: Color(0x9C22144D),
+    cardBorder: Color(0x47FFFFFF),
+    subtleSurface: Color(0x70170E39),
+    glassOverlaySurface: Color(0xEB1D1144),
+    glassHighlight: Color(0x5CE9D8FF),
+    glassShadow: Color(0x59060214),
     success: Color(0xFF4ADE80),
     warning: Color(0xFFFBBF24),
     priorityHigh: Color(0xFFEF4444),
     priorityMedium: Color(0xFFF59E0B),
     priorityLow: Color(0xFF60A5FA),
     streakAccent: Color(0xFFFB923C),
-    completedText: Color(0xFF64748B),
+    completedText: Color(0xFF94A3B8),
     overdueText: Color(0xFFF87171),
   );
 
@@ -62,6 +74,9 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? cardSurface,
     Color? cardBorder,
     Color? subtleSurface,
+    Color? glassOverlaySurface,
+    Color? glassHighlight,
+    Color? glassShadow,
     Color? success,
     Color? warning,
     Color? priorityHigh,
@@ -75,6 +90,9 @@ class AppColors extends ThemeExtension<AppColors> {
       cardSurface: cardSurface ?? this.cardSurface,
       cardBorder: cardBorder ?? this.cardBorder,
       subtleSurface: subtleSurface ?? this.subtleSurface,
+      glassOverlaySurface: glassOverlaySurface ?? this.glassOverlaySurface,
+      glassHighlight: glassHighlight ?? this.glassHighlight,
+      glassShadow: glassShadow ?? this.glassShadow,
       success: success ?? this.success,
       warning: warning ?? this.warning,
       priorityHigh: priorityHigh ?? this.priorityHigh,
@@ -93,6 +111,10 @@ class AppColors extends ThemeExtension<AppColors> {
       cardSurface: Color.lerp(cardSurface, other.cardSurface, t)!,
       cardBorder: Color.lerp(cardBorder, other.cardBorder, t)!,
       subtleSurface: Color.lerp(subtleSurface, other.subtleSurface, t)!,
+      glassOverlaySurface:
+          Color.lerp(glassOverlaySurface, other.glassOverlaySurface, t)!,
+      glassHighlight: Color.lerp(glassHighlight, other.glassHighlight, t)!,
+      glassShadow: Color.lerp(glassShadow, other.glassShadow, t)!,
       success: Color.lerp(success, other.success, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
       priorityHigh: Color.lerp(priorityHigh, other.priorityHigh, t)!,
@@ -112,11 +134,22 @@ abstract final class CosmicColors {
   static const Color horizonRose = Color(0xFFA7347A);
   static const Color horizonPeach = Color(0xFFED9A7A);
 
+  static const Color lightSkyTop = Color(0xFFEDE7FF);
+  static const Color lightSkyMid = Color(0xFFF3E2FA);
+  static const Color lightHorizonRose = Color(0xFFFAD8EA);
+  static const Color lightHorizonPeach = Color(0xFFFCE2CE);
+
   static const Color waveBackTop = Color(0xFF5A2A82);
   static const Color waveBackBottom = Color(0xFFB5497F);
   static const Color waveFrontCrest = Color(0xFFF6CBA8);
   static const Color waveFrontMid = Color(0xFFCD5D8C);
   static const Color waveFrontDeep = Color(0xFF3E1C6D);
+
+  static const Color lightWaveBackTop = Color(0xFFC4B5FD);
+  static const Color lightWaveBackBottom = Color(0xFFF5B8D8);
+  static const Color lightWaveCrest = Color(0xFFFFE5D0);
+  static const Color lightWaveMid = Color(0xFFE9A8D8);
+  static const Color lightWaveDeep = Color(0xFFA78BFA);
 
   static const Color orbHighlight = Color(0xFFFDE7C8);
   static const Color orbMid = Color(0xFFE76B94);
@@ -142,4 +175,7 @@ abstract final class CosmicColors {
   static const Color buttonSurface = Color(0x382D1B69);
   static const Color buttonGlow = Color(0x599D7BFF);
   static const Color errorText = Color(0xFFFCA5A5);
+
+  static const Color lightOnSurface = Color(0xFF1B1443);
+  static const Color lightOnSurfaceMuted = Color(0xFF534B7A);
 }

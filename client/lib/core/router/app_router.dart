@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'package:axes_client/core/widgets/axes_state_views.dart';
+import 'package:axes_client/core/widgets/cosmic_backdrop.dart';
 import 'package:axes_client/features/auth/presentation/pages/login_page.dart';
 import 'package:axes_client/features/auth/presentation/pages/register_page.dart';
 import 'package:axes_client/features/auth/presentation/providers/auth_provider.dart';
@@ -48,19 +50,21 @@ GoRouter appRouter(Ref ref) {
 
   final router = GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: '/today',
+    initialLocation: '/boot',
     refreshListenable: authRefresh,
     redirect: (context, state) {
       final authState = ref.read(authProvider);
       final onboardingState = ref.read(onboardingProvider);
-      if ((authState.isLoading && !authState.hasValue) ||
-          (onboardingState.isLoading && !onboardingState.hasValue)) {
-        return null;
+      final isBootLoading = (authState.isLoading && !authState.hasValue) ||
+          (onboardingState.isLoading && !onboardingState.hasValue);
+      final location = state.uri.path;
+
+      if (isBootLoading) {
+        return location == '/boot' ? null : '/boot';
       }
 
       final isAuthenticated = authState.value != null;
       final hasSeenOnboarding = onboardingState.value ?? false;
-      final location = state.uri.path;
       final isAuthRoute = location == '/login' || location == '/register';
 
       if (!isAuthenticated) {
@@ -72,12 +76,19 @@ GoRouter appRouter(Ref ref) {
         }
         return null;
       }
-      if (isAuthRoute || location == '/onboarding' || location == '/') {
+      if (isAuthRoute ||
+          location == '/onboarding' ||
+          location == '/boot' ||
+          location == '/') {
         return '/today';
       }
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/boot',
+        builder: (_, _) => const _BootSplashPage(),
+      ),
       GoRoute(
         path: '/onboarding',
         builder: (_, _) => const OnboardingPage(),
@@ -168,4 +179,19 @@ GoRouter appRouter(Ref ref) {
 
   ref.onDispose(router.dispose);
   return router;
+}
+
+class _BootSplashPage extends StatelessWidget {
+  const _BootSplashPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      backgroundColor: Colors.transparent,
+      body: CosmicBackdrop(
+        ambient: true,
+        child: AxesLoadingView(),
+      ),
+    );
+  }
 }

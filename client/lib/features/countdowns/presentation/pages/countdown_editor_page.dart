@@ -8,7 +8,9 @@ import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_badges.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
 import 'package:axes_client/core/widgets/axes_pickers.dart';
+import 'package:axes_client/core/widgets/axes_snackbar.dart';
 import 'package:axes_client/core/widgets/axes_state_views.dart';
+import 'package:axes_client/core/widgets/cosmic_scaffold.dart';
 import 'package:axes_client/features/countdowns/domain/entities/countdown_entity.dart';
 import 'package:axes_client/features/countdowns/domain/repositories/countdown_repository.dart';
 import 'package:axes_client/features/countdowns/presentation/providers/countdowns_provider.dart';
@@ -37,8 +39,8 @@ class CountdownEditorPage extends ConsumerWidget {
 
     final detailAsync = ref.watch(countdownDetailProvider(countdownId!));
     return detailAsync.when(
-      loading: () => const Scaffold(body: AxesLoadingView()),
-      error: (error, _) => Scaffold(
+      loading: () => const CosmicScaffold(body: AxesLoadingView()),
+      error: (error, _) => CosmicScaffold(
         appBar: AppBar(title: const Text('Countdown')),
         body: AxesErrorView(
           message: error.toString(),
@@ -130,7 +132,8 @@ class _CountdownEditorFormState extends ConsumerState<_CountdownEditorForm> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.existing != null;
-    return Scaffold(
+    return CosmicScaffold(
+      pageProgress: 1.75,
       appBar: AppBar(
         title: Text(isEditing ? 'Edit Countdown' : 'Add Countdown'),
         actions: [
@@ -268,9 +271,7 @@ class _CountdownEditorFormState extends ConsumerState<_CountdownEditorForm> {
     setState(() => _saving = false);
 
     res.fold(
-      (f) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(f.message)),
-      ),
+      (f) => AxesSnackBar.error(context, f.message),
       (_) => context.pop(),
     );
   }
@@ -302,9 +303,7 @@ class _CountdownEditorFormState extends ConsumerState<_CountdownEditorForm> {
         await ref.read(countdownsProvider.notifier).deleteCountdown(editing.id);
     if (!mounted) return;
     if (failure != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.message)),
-      );
+      AxesSnackBar.error(context, failure.message);
       return;
     }
     context.pop();

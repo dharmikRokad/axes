@@ -2,27 +2,34 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:axes_client/core/extensions/context_extensions.dart';
 import 'package:axes_client/core/theme/app_colors.dart';
 
-/// Full-bleed cosmic twilight backdrop featuring layered organic waves,
-/// floating 3D gradient spheres, droplet blobs, and subtle orbital rings.
+/// Full-bleed cosmic backdrop featuring layered organic waves, floating 3D
+/// gradient spheres, droplet blobs, and subtle orbital rings.
 ///
-/// [pageProgress] smoothly interpolates shape positions and layer emphasis
-/// across multi-step flows (such as `0.0` to `2.0` on onboarding slides).
+/// Set [ambient] to `true` on content screens so dense tasks, calendar cells,
+/// and forms stay crisp while preserving the signature cosmic shapes and glass
+/// refraction.
 class CosmicBackdrop extends StatelessWidget {
   const CosmicBackdrop({
     super.key,
     required this.child,
     this.pageProgress = 0.0,
     this.showOrbitals = false,
+    this.ambient = false,
+    this.brightnessOverride,
   });
 
   final Widget child;
   final double pageProgress;
   final bool showOrbitals;
+  final bool ambient;
+  final Brightness? brightnessOverride;
 
   @override
   Widget build(BuildContext context) {
+    final brightness = brightnessOverride ?? context.theme.brightness;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -31,6 +38,8 @@ class CosmicBackdrop extends StatelessWidget {
             painter: _CosmicShapesPainter(
               progress: pageProgress,
               showOrbitals: showOrbitals,
+              ambient: ambient,
+              isDark: brightness == Brightness.dark,
             ),
             child: const SizedBox.expand(),
           ),
@@ -45,10 +54,14 @@ class _CosmicShapesPainter extends CustomPainter {
   const _CosmicShapesPainter({
     required this.progress,
     required this.showOrbitals,
+    required this.ambient,
+    required this.isDark,
   });
 
   final double progress;
   final bool showOrbitals;
+  final bool ambient;
+  final bool isDark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -56,12 +69,13 @@ class _CosmicShapesPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     final t = progress.clamp(0.0, 2.0);
+    final intensity = ambient ? 0.68 : 1.0;
 
-    _paintSkyGradient(canvas, rect, w, h, t);
-    _paintStarsAndOrbitals(canvas, w, h, t);
-    _paintTopHorizonWaves(canvas, w, h, t);
-    _paintFloatingOrbsAndBlobs(canvas, w, h, t);
-    _paintBottomHills(canvas, w, h, t);
+    _paintSkyGradient(canvas, rect, w, h, t, intensity);
+    _paintStarsAndOrbitals(canvas, w, h, t, intensity);
+    _paintTopHorizonWaves(canvas, w, h, t, intensity);
+    _paintFloatingOrbsAndBlobs(canvas, w, h, t, intensity);
+    _paintBottomHills(canvas, w, h, t, intensity);
   }
 
   void _paintSkyGradient(
@@ -70,29 +84,44 @@ class _CosmicShapesPainter extends CustomPainter {
     double w,
     double h,
     double t,
+    double intensity,
   ) {
+    final colors = isDark
+        ? const [
+            CosmicColors.skyTop,
+            CosmicColors.skyMid,
+            CosmicColors.horizonRose,
+            CosmicColors.horizonPeach,
+          ]
+        : const [
+            CosmicColors.lightSkyTop,
+            CosmicColors.lightSkyMid,
+            CosmicColors.lightHorizonRose,
+            CosmicColors.lightHorizonPeach,
+          ];
+
     final bgPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment(-0.3 + 0.15 * t, -1.0),
         end: Alignment(0.4 - 0.15 * t, 1.0),
-        colors: const [
-          CosmicColors.skyTop,
-          CosmicColors.skyMid,
-          CosmicColors.horizonRose,
-          CosmicColors.horizonPeach,
-        ],
-        stops: const [0.0, 0.42, 0.78, 1.0],
+        colors: colors,
+        stops: ambient
+            ? const [0.0, 0.48, 0.84, 1.0]
+            : const [0.0, 0.42, 0.78, 1.0],
       ).createShader(rect);
     canvas.drawRect(rect, bgPaint);
 
     // Soft central glow so frosted glass refracts warm twilight highlights.
     final centerGlow = Offset(w * (0.62 - 0.12 * t), h * 0.44);
-    final glowRadius = math.max(w, h) * 0.48;
+    final glowRadius = math.max(w, h) * 0.52;
     final glowPaint = Paint()
       ..shader = RadialGradient(
         colors: [
-          CosmicColors.orbVioletGlow.withValues(alpha: 0.34),
-          CosmicColors.horizonRose.withValues(alpha: 0.16),
+          CosmicColors.orbVioletGlow.withValues(
+            alpha: (isDark ? 0.34 : 0.16) * intensity,
+          ),
+          (isDark ? CosmicColors.horizonRose : CosmicColors.lightWaveMid)
+              .withValues(alpha: (isDark ? 0.16 : 0.18) * intensity),
           Colors.transparent,
         ],
         stops: const [0.0, 0.55, 1.0],
@@ -105,12 +134,14 @@ class _CosmicShapesPainter extends CustomPainter {
     double w,
     double h,
     double t,
+    double intensity,
   ) {
-    final orbitalEmphasis = showOrbitals
-        ? 1.0
-        : (1.0 - (t - 1.0).abs()).clamp(0.25, 1.0);
+    final orbitalEmphasis =
+        (showOrbitals ? 1.0 : (1.0 - (t - 1.0).abs()).clamp(0.25, 1.0)) *
+            intensity;
 
-    // Subtle twilight star dots in the upper canvas.
+    final starColor =
+        isDark ? CosmicColors.textPrimary : CosmicColors.orbVioletGlow;
     final starPaint = Paint()..style = PaintingStyle.fill;
     const starPositions = <Offset>[
       Offset(0.14, 0.08),
@@ -125,8 +156,8 @@ class _CosmicShapesPainter extends CustomPainter {
     ];
     for (var i = 0; i < starPositions.length; i++) {
       final p = starPositions[i];
-      final alpha = (0.28 + (i % 3) * 0.16) * orbitalEmphasis;
-      starPaint.color = CosmicColors.textPrimary.withValues(alpha: alpha);
+      final alpha = (0.26 + (i % 3) * 0.14) * orbitalEmphasis;
+      starPaint.color = starColor.withValues(alpha: alpha);
       canvas.drawCircle(
         Offset(w * p.dx, h * p.dy),
         i.isEven ? 1.4 : 1.0,
@@ -134,14 +165,15 @@ class _CosmicShapesPainter extends CustomPainter {
       );
     }
 
-    // Delicate concentric orbital rings around the upper-center region.
     final ringCenter = Offset(w * (0.58 - 0.08 * t), h * 0.21);
     final ringPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0;
     final radii = [w * 0.22, w * 0.34, w * 0.46];
+    final ringBaseColor =
+        isDark ? CosmicColors.glassBorderLight : CosmicColors.orbVioletGlow;
     for (var i = 0; i < radii.length; i++) {
-      ringPaint.color = CosmicColors.glassBorderLight.withValues(
+      ringPaint.color = ringBaseColor.withValues(
         alpha: (0.14 - i * 0.03) * orbitalEmphasis,
       );
       canvas.drawCircle(ringCenter, radii[i], ringPaint);
@@ -153,10 +185,10 @@ class _CosmicShapesPainter extends CustomPainter {
     double w,
     double h,
     double t,
+    double intensity,
   ) {
     final shift = (t - 1.0) * w * 0.06;
 
-    // Back translucent lavender-rose wave.
     final backPath = Path()
       ..moveTo(0, h * 0.28)
       ..cubicTo(
@@ -184,15 +216,18 @@ class _CosmicShapesPainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          CosmicColors.waveBackTop.withValues(alpha: 0.45),
-          CosmicColors.waveBackBottom.withValues(alpha: 0.22),
+          (isDark ? CosmicColors.waveBackTop : CosmicColors.lightWaveBackTop)
+              .withValues(alpha: 0.42 * intensity),
+          (isDark
+                  ? CosmicColors.waveBackBottom
+                  : CosmicColors.lightWaveBackBottom)
+              .withValues(alpha: 0.22 * intensity),
           Colors.transparent,
         ],
       ).createShader(Rect.fromLTWH(0, h * 0.18, w, h * 0.42));
     canvas.drawPath(backPath, backPaint);
 
-    // Signature illuminated crest wave sweeping behind the card top.
-    final crestOpacity = (1.0 - (t * 0.3)).clamp(0.45, 1.0);
+    final crestOpacity = (1.0 - (t * 0.3)).clamp(0.45, 1.0) * intensity;
     final frontPath = Path()
       ..moveTo(0, h * 0.36)
       ..cubicTo(
@@ -220,9 +255,12 @@ class _CosmicShapesPainter extends CustomPainter {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          CosmicColors.waveFrontCrest.withValues(alpha: 0.72 * crestOpacity),
-          CosmicColors.waveFrontMid.withValues(alpha: 0.52 * crestOpacity),
-          CosmicColors.waveFrontDeep.withValues(alpha: 0.18 * crestOpacity),
+          (isDark ? CosmicColors.waveFrontCrest : CosmicColors.lightWaveCrest)
+              .withValues(alpha: 0.72 * crestOpacity),
+          (isDark ? CosmicColors.waveFrontMid : CosmicColors.lightWaveMid)
+              .withValues(alpha: 0.52 * crestOpacity),
+          (isDark ? CosmicColors.waveFrontDeep : CosmicColors.lightWaveDeep)
+              .withValues(alpha: 0.18 * crestOpacity),
         ],
         stops: const [0.0, 0.42, 1.0],
       ).createShader(Rect.fromLTWH(0, h * 0.24, w, h * 0.42));
@@ -234,37 +272,48 @@ class _CosmicShapesPainter extends CustomPainter {
     double w,
     double h,
     double t,
+    double intensity,
   ) {
     final unit = math.min(w, h);
 
-    // Screen 3 layered translucent overlapping orbs (blooms when t approaches 2).
     final petalFactor = (t - 1.0).clamp(0.0, 1.0);
     if (petalFactor > 0.01) {
       _paintTranslucentOrb(
         canvas,
         center: Offset(w * 0.38, h * 0.28),
         radius: unit * 0.25,
-        alpha: 0.45 * petalFactor,
-        colors: const [
-          CosmicColors.orbHighlight,
-          CosmicColors.orbMid,
-          CosmicColors.waveFrontDeep,
-        ],
+        alpha: 0.45 * petalFactor * intensity,
+        colors: isDark
+            ? const [
+                CosmicColors.orbHighlight,
+                CosmicColors.orbMid,
+                CosmicColors.waveFrontDeep,
+              ]
+            : const [
+                CosmicColors.textPrimary,
+                CosmicColors.lightWaveMid,
+                CosmicColors.lightWaveDeep,
+              ],
       );
       _paintTranslucentOrb(
         canvas,
         center: Offset(w * 0.66, h * 0.32),
         radius: unit * 0.28,
-        alpha: 0.52 * petalFactor,
-        colors: const [
-          CosmicColors.headlineStart,
-          CosmicColors.horizonRose,
-          CosmicColors.skyMid,
-        ],
+        alpha: 0.52 * petalFactor * intensity,
+        colors: isDark
+            ? const [
+                CosmicColors.headlineStart,
+                CosmicColors.horizonRose,
+                CosmicColors.skyMid,
+              ]
+            : const [
+                CosmicColors.textPrimary,
+                CosmicColors.lightHorizonRose,
+                CosmicColors.lightWaveBackTop,
+              ],
       );
     }
 
-    // Primary 3D shaded coral-peach sphere (glides across top-right to center).
     final mainOrbCenter = Offset(
       w * (0.76 - 0.14 * t),
       h * (0.21 + 0.07 * math.sin(t * math.pi * 0.5)),
@@ -274,16 +323,25 @@ class _CosmicShapesPainter extends CustomPainter {
       canvas,
       center: mainOrbCenter,
       radius: mainOrbRadius,
-      colors: const [
-        CosmicColors.orbHighlight,
-        CosmicColors.orbGold,
-        CosmicColors.orbMid,
-        CosmicColors.orbShadow,
-      ],
-      glowColor: CosmicColors.orbHighlight.withValues(alpha: 0.35),
+      colors: isDark
+          ? [
+              CosmicColors.orbHighlight.withValues(alpha: intensity),
+              CosmicColors.orbGold.withValues(alpha: intensity),
+              CosmicColors.orbMid.withValues(alpha: intensity),
+              CosmicColors.orbShadow.withValues(alpha: intensity),
+            ]
+          : [
+              CosmicColors.textPrimary.withValues(alpha: 0.95 * intensity),
+              CosmicColors.lightWaveCrest.withValues(alpha: 0.92 * intensity),
+              CosmicColors.lightWaveMid.withValues(alpha: 0.85 * intensity),
+              CosmicColors.lightWaveDeep.withValues(alpha: 0.75 * intensity),
+            ],
+      glowColor: (isDark
+              ? CosmicColors.orbHighlight
+              : CosmicColors.lightWaveMid)
+          .withValues(alpha: 0.35 * intensity),
     );
 
-    // Secondary smaller 3D orb near left / lower-left edge for depth balance.
     final leftOrbCenter = Offset(
       w * (0.15 + 0.06 * t),
       h * (0.56 - 0.04 * t),
@@ -292,16 +350,23 @@ class _CosmicShapesPainter extends CustomPainter {
       canvas,
       center: leftOrbCenter,
       radius: unit * 0.075,
-      colors: const [
-        CosmicColors.headlineEnd,
-        CosmicColors.orbVioletGlow,
-        CosmicColors.skyTop,
-      ],
-      glowColor: CosmicColors.orbVioletGlow.withValues(alpha: 0.30),
+      colors: isDark
+          ? [
+              CosmicColors.headlineEnd.withValues(alpha: intensity),
+              CosmicColors.orbVioletGlow.withValues(alpha: intensity),
+              CosmicColors.skyTop.withValues(alpha: intensity),
+            ]
+          : [
+              CosmicColors.textPrimary.withValues(alpha: 0.9 * intensity),
+              CosmicColors.headlineEnd.withValues(alpha: 0.78 * intensity),
+              CosmicColors.lightWaveDeep.withValues(alpha: 0.72 * intensity),
+            ],
+      glowColor: CosmicColors.orbVioletGlow.withValues(
+        alpha: (isDark ? 0.30 : 0.16) * intensity,
+      ),
     );
 
-    // Smooth organic droplet blobs (most visible on Screen 1 & Auth screens).
-    final blobAlpha = (1.0 - t * 0.45).clamp(0.35, 1.0);
+    final blobAlpha = (1.0 - t * 0.45).clamp(0.35, 1.0) * intensity;
     _paintOrganicBlob(
       canvas,
       center: Offset(w * (0.24 + 0.04 * t), h * 0.19),
@@ -399,11 +464,17 @@ class _CosmicShapesPainter extends CustomPainter {
       ..shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [
-          CosmicColors.orbHighlight.withValues(alpha: 0.92 * alpha),
-          CosmicColors.orbMid.withValues(alpha: 0.85 * alpha),
-          CosmicColors.orbShadow.withValues(alpha: 0.78 * alpha),
-        ],
+        colors: isDark
+            ? [
+                CosmicColors.orbHighlight.withValues(alpha: 0.92 * alpha),
+                CosmicColors.orbMid.withValues(alpha: 0.85 * alpha),
+                CosmicColors.orbShadow.withValues(alpha: 0.78 * alpha),
+              ]
+            : [
+                CosmicColors.textPrimary.withValues(alpha: 0.9 * alpha),
+                CosmicColors.lightWaveMid.withValues(alpha: 0.82 * alpha),
+                CosmicColors.lightWaveDeep.withValues(alpha: 0.72 * alpha),
+              ],
       ).createShader(Rect.fromCircle(center: Offset.zero, radius: radius));
 
     canvas.drawPath(path, blobPaint);
@@ -415,6 +486,7 @@ class _CosmicShapesPainter extends CustomPainter {
     double w,
     double h,
     double t,
+    double intensity,
   ) {
     final shift = (t - 1.0) * w * 0.05;
 
@@ -436,11 +508,17 @@ class _CosmicShapesPainter extends CustomPainter {
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [
-          CosmicColors.horizonPeach.withValues(alpha: 0.38),
-          CosmicColors.horizonRose.withValues(alpha: 0.55),
-          CosmicColors.skyMid.withValues(alpha: 0.72),
-        ],
+        colors: isDark
+            ? [
+                CosmicColors.horizonPeach.withValues(alpha: 0.38 * intensity),
+                CosmicColors.horizonRose.withValues(alpha: 0.55 * intensity),
+                CosmicColors.skyMid.withValues(alpha: 0.72 * intensity),
+              ]
+            : [
+                CosmicColors.lightWaveCrest.withValues(alpha: 0.65 * intensity),
+                CosmicColors.lightWaveMid.withValues(alpha: 0.42 * intensity),
+                CosmicColors.lightSkyMid.withValues(alpha: 0.6 * intensity),
+              ],
       ).createShader(Rect.fromLTWH(0, h * 0.74, w, h * 0.26));
     canvas.drawPath(hillBack, hillBackPaint);
 
@@ -462,11 +540,19 @@ class _CosmicShapesPainter extends CustomPainter {
       ..shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [
-          CosmicColors.waveFrontMid.withValues(alpha: 0.42),
-          CosmicColors.skyMid.withValues(alpha: 0.82),
-          CosmicColors.skyTop.withValues(alpha: 0.92),
-        ],
+        colors: isDark
+            ? [
+                CosmicColors.waveFrontMid.withValues(alpha: 0.42 * intensity),
+                CosmicColors.skyMid.withValues(alpha: 0.82 * intensity),
+                CosmicColors.skyTop.withValues(alpha: 0.92 * intensity),
+              ]
+            : [
+                CosmicColors.lightWaveMid.withValues(alpha: 0.38 * intensity),
+                CosmicColors.lightWaveBackTop.withValues(
+                  alpha: 0.45 * intensity,
+                ),
+                CosmicColors.lightSkyTop.withValues(alpha: 0.85 * intensity),
+              ],
       ).createShader(Rect.fromLTWH(0, h * 0.83, w, h * 0.17));
     canvas.drawPath(hillFront, hillFrontPaint);
   }
@@ -474,6 +560,8 @@ class _CosmicShapesPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _CosmicShapesPainter oldDelegate) {
     return oldDelegate.progress != progress ||
-        oldDelegate.showOrbitals != showOrbitals;
+        oldDelegate.showOrbitals != showOrbitals ||
+        oldDelegate.ambient != ambient ||
+        oldDelegate.isDark != isDark;
   }
 }

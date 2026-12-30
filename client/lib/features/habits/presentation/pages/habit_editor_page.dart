@@ -8,6 +8,8 @@ import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_badges.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
 import 'package:axes_client/core/widgets/axes_pickers.dart';
+import 'package:axes_client/core/widgets/axes_snackbar.dart';
+import 'package:axes_client/core/widgets/cosmic_scaffold.dart';
 import 'package:axes_client/features/habits/domain/entities/habit_entity.dart';
 import 'package:axes_client/features/habits/domain/repositories/habit_repository.dart';
 import 'package:axes_client/features/habits/presentation/providers/habits_provider.dart';
@@ -107,7 +109,8 @@ class _HabitEditorPageState extends ConsumerState<HabitEditorPage> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.existing != null;
-    return Scaffold(
+    return CosmicScaffold(
+      pageProgress: 1.25,
       appBar: AppBar(
         title: Text(isEditing ? 'Edit Habit' : 'New Habit'),
         actions: [
@@ -335,9 +338,7 @@ class _HabitEditorPageState extends ConsumerState<HabitEditorPage> {
     setState(() => _saving = false);
 
     result.fold(
-      (failure) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.message)),
-      ),
+      (failure) => AxesSnackBar.error(context, failure.message),
       (_) => context.pop(),
     );
   }

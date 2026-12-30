@@ -9,6 +9,7 @@ import 'package:mocktail/mocktail.dart';
 
 import 'package:axes_client/core/router/app_router.dart';
 import 'package:axes_client/core/theme/app_theme.dart';
+import 'package:axes_client/core/widgets/axes_snackbar.dart';
 import 'package:axes_client/main.dart' as app_main;
 import 'package:axes_client/core/usecases/usecase.dart';
 import 'package:axes_client/features/auth/domain/entities/user_entity.dart';
@@ -852,6 +853,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        key: const ValueKey('fresh-user-scope'),
         overrides: [
           getCurrentUserUseCaseProvider.overrideWithValue(getCurrent),
           getOnboardingSeenUseCaseProvider.overrideWithValue(getSeen),
@@ -870,6 +872,7 @@ void main() {
     when(() => getSeen(any())).thenAnswer((_) async => right(true));
     await tester.pumpWidget(
       ProviderScope(
+        key: const ValueKey('returning-user-scope'),
         overrides: [
           getCurrentUserUseCaseProvider.overrideWithValue(getCurrent),
           getOnboardingSeenUseCaseProvider.overrideWithValue(getSeen),
@@ -912,5 +915,67 @@ void main() {
     await tester.pump();
     expect(find.text('Email required'), findsOneWidget);
     expect(find.text('Minimum 6 characters required'), findsOneWidget);
+  });
+
+  testWidgets('AxesSnackBar renders floating glass toast with action and dismiss', (
+    tester,
+  ) async {
+    var actionTapped = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.buildTheme(
+          brightness: Brightness.dark,
+          colorSeriesKey: 'default',
+        ),
+        home: Scaffold(
+          body: Builder(
+            builder: (ctx) => Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FilledButton(
+                    onPressed: () => AxesSnackBar.show(
+                      ctx,
+                      title: 'Synced',
+                      message: 'Overdue items moved to Today',
+                      tone: AxesSnackBarTone.success,
+                      actionLabel: 'Undo',
+                      onAction: () => actionTapped = true,
+                    ),
+                    child: const Text('Show Toast'),
+                  ),
+                  FilledButton(
+                    onPressed: () =>
+                        AxesSnackBar.error(ctx, 'Connection timed out'),
+                    child: const Text('Show Error'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Show Toast'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Synced'), findsOneWidget);
+    expect(find.text('Overdue items moved to Today'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(actionTapped, isTrue);
+
+    await tester.tap(find.text('Show Error'));
+    await tester.pumpAndSettle();
+    expect(find.text('Connection timed out'), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Dismiss'));
+    await tester.pumpAndSettle();
+    expect(find.text('Connection timed out'), findsNothing);
   });
 }

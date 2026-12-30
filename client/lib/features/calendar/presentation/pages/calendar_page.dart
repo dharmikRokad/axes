@@ -9,6 +9,7 @@ import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_badges.dart';
 import 'package:axes_client/core/widgets/axes_shell_scope.dart';
 import 'package:axes_client/core/widgets/axes_state_views.dart';
+import 'package:axes_client/core/widgets/cosmic_scaffold.dart';
 import 'package:axes_client/features/auth/domain/entities/user_entity.dart';
 import 'package:axes_client/features/calendar/domain/entities/calendar_feed_entity.dart';
 import 'package:axes_client/features/calendar/presentation/providers/calendar_provider.dart';
@@ -45,7 +46,8 @@ class CalendarPage extends ConsumerWidget {
         ? '${focusDate.year}'
         : DateFormat('MMM yyyy').format(focusDate);
 
-    return Scaffold(
+    return CosmicScaffold(
+      pageProgress: 0.7,
       appBar: AppBar(
         leading: AxesShellScope.leadingDrawerButton(context),
         titleSpacing: AxesShellScope.maybeOf(context)?.hasDrawer == true

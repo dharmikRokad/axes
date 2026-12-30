@@ -6,6 +6,7 @@ import 'package:axes_client/core/extensions/spacing_extensions.dart';
 import 'package:axes_client/core/theme/app_theme.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
+import 'package:axes_client/core/widgets/cosmic_scaffold.dart';
 import 'package:axes_client/features/auth/domain/entities/user_entity.dart';
 import 'package:axes_client/features/settings/presentation/providers/settings_provider.dart';
 
@@ -17,7 +18,8 @@ class AppearanceSettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: 2,
-      child: Scaffold(
+      child: CosmicScaffold(
+        pageProgress: 1.8,
         appBar: AppBar(
           title: const Text('Appearance'),
           bottom: const TabBar(

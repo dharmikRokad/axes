@@ -9,7 +9,9 @@ import 'package:axes_client/core/extensions/spacing_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_badges.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
+import 'package:axes_client/core/widgets/axes_snackbar.dart';
 import 'package:axes_client/core/widgets/axes_state_views.dart';
+import 'package:axes_client/core/widgets/cosmic_scaffold.dart';
 import 'package:axes_client/features/habits/domain/entities/habit_entity.dart';
 import 'package:axes_client/features/habits/domain/repositories/habit_repository.dart';
 import 'package:axes_client/features/habits/domain/usecases/habit_usecases.dart';
@@ -28,15 +30,16 @@ class HabitDetailPage extends ConsumerWidget {
     final habitAsync = ref.watch(habitDetailProvider(habitId));
 
     return habitAsync.when(
-      loading: () => const Scaffold(body: AxesLoadingView()),
-      error: (error, _) => Scaffold(
+      loading: () => const CosmicScaffold(body: AxesLoadingView()),
+      error: (error, _) => CosmicScaffold(
         appBar: AppBar(title: const Text('Habit')),
         body: AxesErrorView(
           message: error.toString(),
           onRetry: () => ref.invalidate(habitDetailProvider(habitId)),
         ),
       ),
-      data: (habit) => Scaffold(
+      data: (habit) => CosmicScaffold(
+        pageProgress: 1.2,
         appBar: AppBar(
           title: Text(habit.name),
           actions: [
@@ -103,9 +106,7 @@ class HabitDetailPage extends ConsumerWidget {
         );
     if (!context.mounted) return;
     res.fold(
-      (f) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(f.message)),
-      ),
+      (f) => AxesSnackBar.error(context, f.message),
       (_) {},
     );
   }
@@ -120,13 +121,10 @@ class HabitDetailPage extends ConsumerWidget {
         );
     if (!context.mounted) return;
     res.fold(
-      (f) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(f.message)),
-      ),
-      (_) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(habit.archived ? 'Habit restored' : 'Habit archived'),
-        ),
+      (f) => AxesSnackBar.error(context, f.message),
+      (_) => AxesSnackBar.success(
+        context,
+        habit.archived ? 'Habit restored' : 'Habit archived',
       ),
     );
   }
@@ -159,9 +157,7 @@ class HabitDetailPage extends ConsumerWidget {
         await ref.read(habitsProvider.notifier).deleteHabit(habit.id);
     if (!context.mounted) return;
     if (failure != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.message)),
-      );
+      AxesSnackBar.error(context, failure.message);
       return;
     }
     context.pop();

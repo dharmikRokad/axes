@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:axes_client/core/extensions/context_extensions.dart';
 import 'package:axes_client/core/extensions/spacing_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
+import 'package:axes_client/core/widgets/axes_snackbar.dart';
 import 'package:axes_client/core/widgets/glass_surface.dart';
 import 'package:axes_client/features/auth/presentation/providers/auth_provider.dart';
 import 'package:axes_client/features/auth/presentation/widgets/cosmic_auth_shell.dart';
@@ -45,12 +45,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     setState(() => _submitting = false);
 
     if (failure != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(failure.message),
-          backgroundColor: context.color.error,
-        ),
-      );
+      AxesSnackBar.error(context, failure.message);
     }
   }
 

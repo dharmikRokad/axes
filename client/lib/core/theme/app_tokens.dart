@@ -40,6 +40,7 @@ abstract final class AppSizes {
   static const double iconBadgeSm = 36;
   static const double iconBadgeMd = 44;
   static const double glassBlurSigma = 22;
+  static const double cardBlurSigma = 14;
   static const double pillButtonMinWidth = 184;
   static const double weekHourHeight = 64;
   static const double dayHourHeight = 76;

@@ -8,6 +8,7 @@ import 'package:axes_client/core/extensions/widget_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
 import 'package:axes_client/core/widgets/axes_shell_scope.dart';
+import 'package:axes_client/core/widgets/cosmic_scaffold.dart';
 import 'package:axes_client/features/auth/presentation/providers/auth_provider.dart';
 import 'package:axes_client/features/settings/presentation/providers/settings_provider.dart';
 
@@ -17,7 +18,8 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return CosmicScaffold(
+      pageProgress: 1.9,
       appBar: AppBar(
         leading: AxesShellScope.leadingDrawerButton(context),
         title: const Text('Settings'),

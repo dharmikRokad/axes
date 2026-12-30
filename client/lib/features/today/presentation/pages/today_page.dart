@@ -9,7 +9,9 @@ import 'package:axes_client/core/extensions/spacing_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
 import 'package:axes_client/core/widgets/axes_shell_scope.dart';
+import 'package:axes_client/core/widgets/axes_snackbar.dart';
 import 'package:axes_client/core/widgets/axes_state_views.dart';
+import 'package:axes_client/core/widgets/cosmic_scaffold.dart';
 import 'package:axes_client/features/auth/domain/entities/user_entity.dart';
 import 'package:axes_client/features/countdowns/presentation/widgets/countdown_card.dart';
 import 'package:axes_client/features/events/domain/entities/event_entity.dart';
@@ -39,7 +41,8 @@ class TodayPage extends ConsumerWidget {
     final summaryAsync = ref.watch(todaySummaryProvider);
     final isToday = selectedDate.isSameCalendarDay(DateTime.now());
 
-    return Scaffold(
+    return CosmicScaffold(
+      pageProgress: 0.2,
       appBar: AppBar(
         leading: AxesShellScope.leadingDrawerButton(context),
         title: Text(
@@ -345,12 +348,13 @@ class _TodayContent extends ConsumerWidget {
           overdueBefore: selectedDate.startOfDay,
         );
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          failure?.message ?? 'Overdue items moved to ${selectedDate.formatRelativeLabel()}',
-        ),
-      ),
+    if (failure != null) {
+      AxesSnackBar.error(context, failure.message);
+      return;
+    }
+    AxesSnackBar.success(
+      context,
+      'Overdue items moved to ${selectedDate.formatRelativeLabel()}',
     );
   }
 
@@ -384,9 +388,7 @@ class _TodayContent extends ConsumerWidget {
     final result = await ref.read(habitsProvider.notifier).logHabit(params);
     if (!context.mounted) return;
     result.fold(
-      (f) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(f.message)),
-      ),
+      (f) => AxesSnackBar.error(context, f.message),
       (_) {},
     );
   }
@@ -410,9 +412,7 @@ class _TodayContent extends ConsumerWidget {
         );
     if (!context.mounted) return;
     result.fold(
-      (f) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(f.message)),
-      ),
+      (f) => AxesSnackBar.error(context, f.message),
       (_) {},
     );
   }

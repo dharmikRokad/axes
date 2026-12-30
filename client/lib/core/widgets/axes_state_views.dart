@@ -24,39 +24,42 @@ class AxesEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          icon,
-          size: AppSizes.iconBadgeMd,
-          color: context.color.onSurfaceVariant,
-        ),
-        AppSpacing.md.vBox,
-        Text(
-          title,
-          textAlign: TextAlign.center,
-          style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-        ),
-        if (subtitle != null) ...[
-          AppSpacing.xs.vBox,
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            icon,
+            size: AppSizes.iconBadgeMd,
+            color: context.color.onSurfaceVariant,
+          ),
+          AppSpacing.md.vBox,
           Text(
-            subtitle!,
+            title,
             textAlign: TextAlign.center,
-            style: context.text.bodyMedium?.copyWith(
-              color: context.color.onSurfaceVariant,
+            style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          if (subtitle != null) ...[
+            AppSpacing.xs.vBox,
+            Text(
+              subtitle!,
+              textAlign: TextAlign.center,
+              style: context.text.bodyMedium?.copyWith(
+                color: context.color.onSurfaceVariant,
+              ),
             ),
-          ),
+          ],
+          if (actionLabel != null && onAction != null) ...[
+            AppSpacing.lg.vBox,
+            FilledButton(
+              onPressed: onAction,
+              child: Text(actionLabel!),
+            ),
+          ],
         ],
-        if (actionLabel != null && onAction != null) ...[
-          AppSpacing.lg.vBox,
-          FilledButton(
-            onPressed: onAction,
-            child: Text(actionLabel!),
-          ),
-        ],
-      ],
-    ).paddingAll(AppSpacing.xl).centered();
+      ),
+    ).centered();
   }
 }
 
@@ -73,30 +76,33 @@ class AxesErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          Icons.error_outline_rounded,
-          size: AppSizes.iconBadgeMd,
-          color: context.color.error,
-        ),
-        AppSpacing.md.vBox,
-        Text(
-          message,
-          textAlign: TextAlign.center,
-          style: context.text.bodyLarge,
-        ),
-        if (onRetry != null) ...[
-          AppSpacing.lg.vBox,
-          OutlinedButton.icon(
-            onPressed: onRetry,
-            icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Retry'),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.error_outline_rounded,
+            size: AppSizes.iconBadgeMd,
+            color: context.color.error,
           ),
+          AppSpacing.md.vBox,
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: context.text.bodyLarge,
+          ),
+          if (onRetry != null) ...[
+            AppSpacing.lg.vBox,
+            OutlinedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Retry'),
+            ),
+          ],
         ],
-      ],
-    ).paddingAll(AppSpacing.xl).centered();
+      ),
+    ).centered();
   }
 }
 

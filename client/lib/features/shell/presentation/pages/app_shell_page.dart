@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +8,7 @@ import 'package:axes_client/core/extensions/context_extensions.dart';
 import 'package:axes_client/core/extensions/spacing_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_shell_scope.dart';
+import 'package:axes_client/core/widgets/cosmic_backdrop.dart';
 import 'package:axes_client/features/calendar/presentation/providers/calendar_provider.dart';
 import 'package:axes_client/features/countdowns/presentation/pages/countdowns_page.dart';
 import 'package:axes_client/features/events/domain/entities/event_entity.dart';
@@ -124,6 +127,7 @@ class _AppShellPageState extends ConsumerState<AppShellPage> {
     return AxesShellScope(
       hasDrawer: isMobile,
       hasFloatingNavCta: true,
+      hasOuterBackdrop: !isMobile,
       openDrawer: () {
         if (isMobile) {
           _scaffoldKey.currentState?.openDrawer();
@@ -132,18 +136,44 @@ class _AppShellPageState extends ConsumerState<AppShellPage> {
         }
       },
       child: isMobile
-          ? _buildMobileShell(selectedIndex, path)
+          ? _buildMobileShell(context, selectedIndex, path)
           : _buildWideShell(context, selectedIndex, path),
     );
   }
 
-  Widget _buildMobileShell(int selectedIndex, String path) {
+  Widget _buildMobileShell(
+    BuildContext context,
+    int selectedIndex,
+    String path,
+  ) {
+    final appColors = context.appColors;
     return Scaffold(
       key: _scaffoldKey,
+      backgroundColor: Colors.transparent,
       extendBody: true,
       drawer: Drawer(
-        child: ListsDrawerPanel(
-          onCloseDrawer: () => _scaffoldKey.currentState?.closeDrawer(),
+        backgroundColor: Colors.transparent,
+        child: ClipRRect(
+          borderRadius: const BorderRadius.horizontal(
+            right: Radius.circular(AppRadius.glass),
+          ),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(
+              sigmaX: AppSizes.glassBlurSigma,
+              sigmaY: AppSizes.glassBlurSigma,
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: appColors.glassOverlaySurface,
+                border: Border(
+                  right: BorderSide(color: appColors.glassHighlight),
+                ),
+              ),
+              child: ListsDrawerPanel(
+                onCloseDrawer: () => _scaffoldKey.currentState?.closeDrawer(),
+              ),
+            ),
+          ),
         ),
       ),
       body: widget.child,
@@ -162,68 +192,101 @@ class _AppShellPageState extends ConsumerState<AppShellPage> {
     int selectedIndex,
     String path,
   ) {
-    return Scaffold(
-      backgroundColor: context.appColors.subtleSurface,
-      body: SafeArea(
-        child: Row(
-          children: [
-            _FloatingSideDock(
-              destinations: _destinations,
-              selectedIndex: selectedIndex,
-              sidebarOpen: _desktopSidebarOpen,
-              quickAddTooltip: _quickAddTooltip(path),
-              onToggleSidebar: () =>
-                  setState(() => _desktopSidebarOpen = !_desktopSidebarOpen),
-              onSelectDestination: _navigateToIndex,
-              onQuickAdd: () => _handleQuickAdd(path),
-            ),
-            AnimatedSize(
-              duration: AppDurations.normal,
-              curve: Curves.easeOutCubic,
-              child: _desktopSidebarOpen
-                  ? Padding(
-                      padding: const EdgeInsets.only(
-                        top: AppSpacing.md,
-                        bottom: AppSpacing.md,
-                        right: AppSpacing.md,
-                      ),
-                      child: SizedBox(
-                        width: AppSizes.sidebarWidth,
-                        child: Material(
-                          color: context.appColors.cardSurface,
-                          clipBehavior: Clip.antiAlias,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppRadius.large),
-                            side: BorderSide(
-                              color: context.appColors.cardBorder,
-                            ),
-                          ),
-                          child: const ListsDrawerPanel(),
+    final appColors = context.appColors;
+    return CosmicBackdrop(
+      ambient: true,
+      showOrbitals: true,
+      pageProgress: 0.45,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: Row(
+            children: [
+              _FloatingSideDock(
+                destinations: _destinations,
+                selectedIndex: selectedIndex,
+                sidebarOpen: _desktopSidebarOpen,
+                quickAddTooltip: _quickAddTooltip(path),
+                onToggleSidebar: () =>
+                    setState(() => _desktopSidebarOpen = !_desktopSidebarOpen),
+                onSelectDestination: _navigateToIndex,
+                onQuickAdd: () => _handleQuickAdd(path),
+              ),
+              AnimatedSize(
+                duration: AppDurations.normal,
+                curve: Curves.easeOutCubic,
+                child: _desktopSidebarOpen
+                    ? Padding(
+                        padding: const EdgeInsets.only(
+                          top: AppSpacing.md,
+                          bottom: AppSpacing.md,
+                          right: AppSpacing.md,
                         ),
-                      ),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  0,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                ),
-                child: Material(
-                  color: Theme.of(context).scaffoldBackgroundColor,
-                  clipBehavior: Clip.antiAlias,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.large),
-                    side: BorderSide(color: context.appColors.cardBorder),
+                        child: SizedBox(
+                          width: AppSizes.sidebarWidth,
+                          child: _WideGlassPane(
+                            color: appColors.cardSurface,
+                            borderColor: appColors.glassHighlight,
+                            child: const ListsDrawerPanel(),
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    0,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                    AppSpacing.md,
                   ),
-                  child: widget.child,
+                  child: _WideGlassPane(
+                    color: appColors.subtleSurface,
+                    borderColor: appColors.cardBorder,
+                    child: widget.child,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WideGlassPane extends StatelessWidget {
+  const _WideGlassPane({
+    required this.color,
+    required this.borderColor,
+    required this.child,
+  });
+
+  final Color color;
+  final Color borderColor;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppRadius.large);
+    return ClipRRect(
+      borderRadius: radius,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(
+          sigmaX: AppSizes.cardBlurSigma,
+          sigmaY: AppSizes.cardBlurSigma,
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: radius,
+            border: Border.all(color: borderColor),
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: child,
+          ),
         ),
       ),
     );
@@ -241,6 +304,7 @@ class _FloatingDockSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final appColors = context.appColors;
     final radius = BorderRadius.circular(AppRadius.pill);
     return Container(
       height: height,
@@ -248,22 +312,37 @@ class _FloatingDockSurface extends StatelessWidget {
         borderRadius: radius,
         boxShadow: [
           BoxShadow(
-            color: context.color.shadow.withValues(alpha: 0.12),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
+            color: appColors.glassShadow,
+            blurRadius: 24,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
-      child: Material(
-        color: context.appColors.cardSurface,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: context.appColors.cardBorder),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(5),
-          child: child,
+      child: ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(
+            sigmaX: AppSizes.glassBlurSigma,
+            sigmaY: AppSizes.glassBlurSigma,
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  appColors.glassOverlaySurface,
+                  appColors.cardSurface,
+                ],
+              ),
+              border: Border.all(color: appColors.glassHighlight),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(5),
+              child: child,
+            ),
+          ),
         ),
       ),
     );
@@ -404,8 +483,9 @@ class _SideCircleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final appColors = context.appColors;
     final bg = backgroundColor ??
-        (isSelected ? context.color.onSurface : context.appColors.cardSurface);
+        (isSelected ? context.color.onSurface : appColors.cardSurface);
     final fg = foregroundColor ??
         (isSelected ? context.color.surface : context.color.onSurfaceVariant);
 
@@ -415,23 +495,31 @@ class _SideCircleButton extends StatelessWidget {
       button: true,
       child: Tooltip(
         message: tooltip,
-        child: Material(
-          color: bg,
-          elevation: elevation,
-          shadowColor: context.color.shadow.withValues(alpha: 0.14),
-          clipBehavior: Clip.antiAlias,
-          shape: CircleBorder(
-            side: backgroundColor != null || isSelected
-                ? BorderSide.none
-                : BorderSide(color: context.appColors.cardBorder),
-          ),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: SizedBox(
-              width: AppSizes.minTouchTarget,
-              height: AppSizes.minTouchTarget,
-              child: Icon(icon, size: 20, color: fg),
+        child: ClipOval(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(
+              sigmaX: AppSizes.cardBlurSigma,
+              sigmaY: AppSizes.cardBlurSigma,
+            ),
+            child: Material(
+              color: bg,
+              elevation: elevation,
+              shadowColor: appColors.glassShadow,
+              clipBehavior: Clip.antiAlias,
+              shape: CircleBorder(
+                side: backgroundColor != null || isSelected
+                    ? BorderSide.none
+                    : BorderSide(color: appColors.glassHighlight),
+              ),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: onTap,
+                child: SizedBox(
+                  width: AppSizes.minTouchTarget,
+                  height: AppSizes.minTouchTarget,
+                  child: Icon(icon, size: 20, color: fg),
+                ),
+              ),
             ),
           ),
         ),
