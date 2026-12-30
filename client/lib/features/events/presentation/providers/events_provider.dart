@@ -3,6 +3,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:axes_client/core/error/failures.dart';
+import 'package:axes_client/core/notifications/notification_trigger_provider.dart';
 import 'package:axes_client/features/auth/presentation/providers/auth_provider.dart';
 import 'package:axes_client/features/calendar/presentation/providers/calendar_provider.dart';
 import 'package:axes_client/features/events/domain/entities/event_entity.dart';
@@ -175,6 +176,9 @@ class EventActionsNotifier extends _$EventActionsNotifier {
     ref.invalidate(listsProvider);
     if (listId != null && listId.isNotEmpty) {
       ref.invalidate(listEventsProvider(listId));
+    }
+    if (ref.read(localNotificationServiceProvider).isMobileSupported) {
+      ref.read(notificationSyncTriggerProvider.notifier).bump();
     }
   }
 }

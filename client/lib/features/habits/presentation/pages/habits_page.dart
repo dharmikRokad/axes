@@ -9,7 +9,9 @@ import 'package:axes_client/core/extensions/spacing_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
 import 'package:axes_client/core/widgets/axes_shell_scope.dart';
+import 'package:axes_client/core/widgets/axes_snackbar.dart';
 import 'package:axes_client/core/widgets/axes_state_views.dart';
+import 'package:axes_client/core/widgets/cosmic_scaffold.dart';
 import 'package:axes_client/features/habits/domain/entities/habit_entity.dart';
 import 'package:axes_client/features/habits/domain/usecases/habit_usecases.dart';
 import 'package:axes_client/features/habits/presentation/providers/habits_provider.dart';
@@ -31,7 +33,8 @@ class HabitsPage extends ConsumerWidget {
     );
     final startWeekOn = DateTimeX.parseStartWeekOn(startWeekOnStr);
 
-    return Scaffold(
+    return CosmicScaffold(
+      pageProgress: 1.05,
       appBar: AppBar(
         leading: AxesShellScope.leadingDrawerButton(context),
         title: const Text('Habits'),
@@ -132,7 +135,7 @@ class _HabitWeekStrip extends StatelessWidget {
         vertical: AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: context.appColors.cardSurface,
+        color: context.appColors.subtleSurface,
         border: Border(bottom: BorderSide(color: context.appColors.cardBorder)),
       ),
       child: Row(
@@ -292,9 +295,7 @@ class _HabitSectionList extends ConsumerWidget {
     final result = await ref.read(habitsProvider.notifier).logHabit(params);
     if (!context.mounted) return;
     result.fold(
-      (failure) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.message)),
-      ),
+      (failure) => AxesSnackBar.error(context, failure.message),
       (_) {},
     );
   }
@@ -318,9 +319,7 @@ class _HabitSectionList extends ConsumerWidget {
         );
     if (!context.mounted) return;
     result.fold(
-      (failure) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.message)),
-      ),
+      (failure) => AxesSnackBar.error(context, failure.message),
       (_) {},
     );
   }

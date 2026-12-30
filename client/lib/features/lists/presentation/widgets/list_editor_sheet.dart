@@ -6,6 +6,7 @@ import 'package:axes_client/core/extensions/spacing_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
 import 'package:axes_client/core/widgets/axes_pickers.dart';
+import 'package:axes_client/core/widgets/axes_snackbar.dart';
 import 'package:axes_client/features/lists/domain/entities/calendar_list_entity.dart';
 import 'package:axes_client/features/lists/presentation/providers/lists_provider.dart';
 
@@ -82,12 +83,7 @@ class _ListEditorSheetState extends ConsumerState<ListEditorSheet> {
     setState(() => _saving = false);
 
     if (failure != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(failure.message),
-          backgroundColor: context.color.error,
-        ),
-      );
+      AxesSnackBar.error(context, failure.message);
       return;
     }
     Navigator.of(context).pop();
@@ -105,12 +101,7 @@ class _ListEditorSheetState extends ConsumerState<ListEditorSheet> {
     setState(() => _saving = false);
 
     if (failure != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(failure.message),
-          backgroundColor: context.color.error,
-        ),
-      );
+      AxesSnackBar.error(context, failure.message);
       return;
     }
     Navigator.of(context).pop();

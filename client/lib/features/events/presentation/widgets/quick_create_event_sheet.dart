@@ -9,6 +9,7 @@ import 'package:axes_client/core/extensions/widget_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_badges.dart';
 import 'package:axes_client/core/widgets/axes_pickers.dart';
+import 'package:axes_client/core/widgets/axes_snackbar.dart';
 import 'package:axes_client/features/auth/presentation/providers/auth_provider.dart';
 import 'package:axes_client/features/events/domain/entities/event_entity.dart';
 import 'package:axes_client/features/events/domain/repositories/event_repository.dart';
@@ -444,9 +445,7 @@ class _QuickCreateEventSheetState extends ConsumerState<QuickCreateEventSheet> {
     setState(() => _saving = false);
 
     if (failure != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.message)),
-      );
+      AxesSnackBar.error(context, failure.message);
       return;
     }
     Navigator.of(context).pop();

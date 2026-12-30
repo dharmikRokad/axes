@@ -15,10 +15,7 @@ class TokenService {
     _env = env;
   }
 
-  String get _secret =>
-      _env?['JWT_SECRET'] ??
-      Platform.environment['JWT_SECRET'] ??
-      'axes_dev_secret_change_in_production';
+  String get _secret => _env?['JWT_SECRET'] ?? '';
 
   /// Signs a short-lived access token for [userId].
   String generateAccessToken(String userId) {

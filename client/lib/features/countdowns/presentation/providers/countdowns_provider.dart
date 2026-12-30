@@ -3,6 +3,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:axes_client/core/error/failures.dart';
+import 'package:axes_client/core/notifications/notification_trigger_provider.dart';
 import 'package:axes_client/features/auth/presentation/providers/auth_provider.dart';
 import 'package:axes_client/features/calendar/presentation/providers/calendar_provider.dart';
 import 'package:axes_client/features/countdowns/domain/entities/countdown_entity.dart';
@@ -89,6 +90,7 @@ class CountdownsNotifier extends _$CountdownsNotifier {
         ref.invalidateSelf();
         ref.invalidate(todaySummaryProvider);
         ref.invalidate(calendarFeedProvider);
+        _triggerMobileNotificationSync();
       },
     );
     return result;
@@ -107,6 +109,7 @@ class CountdownsNotifier extends _$CountdownsNotifier {
         ref.invalidate(countdownDetailProvider(params.id));
         ref.invalidate(todaySummaryProvider);
         ref.invalidate(calendarFeedProvider);
+        _triggerMobileNotificationSync();
       },
     );
     return result;
@@ -123,9 +126,16 @@ class CountdownsNotifier extends _$CountdownsNotifier {
         state = AsyncData(current.where((c) => c.id != id).toList());
         ref.invalidate(todaySummaryProvider);
         ref.invalidate(calendarFeedProvider);
+        _triggerMobileNotificationSync();
         return null;
       },
     );
+  }
+
+  void _triggerMobileNotificationSync() {
+    if (ref.read(localNotificationServiceProvider).isMobileSupported) {
+      ref.read(notificationSyncTriggerProvider.notifier).bump();
+    }
   }
 }
 

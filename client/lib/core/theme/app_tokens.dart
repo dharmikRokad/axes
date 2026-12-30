@@ -17,6 +17,7 @@ abstract final class AppRadius {
   static const double small = 8;
   static const double card = 16;
   static const double large = 24;
+  static const double glass = 28;
   static const double pill = 999;
 }
 
@@ -25,6 +26,7 @@ abstract final class AppDurations {
   static const Duration fast = Duration(milliseconds: 150);
   static const Duration normal = Duration(milliseconds: 250);
   static const Duration slow = Duration(milliseconds: 350);
+  static const Duration backdropDrift = Duration(seconds: 14);
 }
 
 /// Centralized layout dimension tokens.
@@ -33,9 +35,13 @@ abstract final class AppSizes {
   static const double sidebarWidth = 280;
   static const double railWidth = 80;
   static const double authCardMaxWidth = 420;
+  static const double onboardingCardMaxWidth = 380;
   static const double dialogMaxWidth = 560;
   static const double iconBadgeSm = 36;
   static const double iconBadgeMd = 44;
+  static const double glassBlurSigma = 22;
+  static const double cardBlurSigma = 14;
+  static const double pillButtonMinWidth = 184;
   static const double weekHourHeight = 64;
   static const double dayHourHeight = 76;
   static const double priorityStripWidth = 4;

@@ -251,7 +251,7 @@ class _WeekdayHeaderRow extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: context.appColors.cardSurface,
+        color: context.appColors.subtleSurface,
         border: Border(bottom: BorderSide(color: context.appColors.cardBorder)),
       ),
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),

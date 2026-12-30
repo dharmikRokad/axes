@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:axes_client/core/error/failures.dart';
 import 'package:axes_client/core/extensions/datetime_extensions.dart';
+import 'package:axes_client/core/notifications/notification_trigger_provider.dart';
 import 'package:axes_client/features/auth/presentation/providers/auth_provider.dart';
 import 'package:axes_client/features/calendar/presentation/providers/calendar_provider.dart';
 import 'package:axes_client/features/habits/domain/entities/habit_entity.dart';
@@ -109,6 +110,7 @@ class HabitsNotifier extends _$HabitsNotifier {
         ref.invalidateSelf();
         ref.invalidate(todaySummaryProvider);
         ref.invalidate(calendarFeedProvider);
+        _triggerMobileNotificationSync();
       },
     );
     return result;
@@ -127,6 +129,7 @@ class HabitsNotifier extends _$HabitsNotifier {
         ref.invalidate(habitDetailProvider(params.id));
         ref.invalidate(todaySummaryProvider);
         ref.invalidate(calendarFeedProvider);
+        _triggerMobileNotificationSync();
       },
     );
     return result;
@@ -143,6 +146,7 @@ class HabitsNotifier extends _$HabitsNotifier {
         state = AsyncData(current.where((h) => h.id != id).toList());
         ref.invalidate(todaySummaryProvider);
         ref.invalidate(calendarFeedProvider);
+        _triggerMobileNotificationSync();
         return null;
       },
     );
@@ -176,9 +180,16 @@ class HabitsNotifier extends _$HabitsNotifier {
         ref.invalidate(habitDetailProvider(params.habitId));
         ref.invalidate(todaySummaryProvider);
         ref.invalidate(calendarFeedProvider);
+        _triggerMobileNotificationSync();
       },
     );
     return result;
+  }
+
+  void _triggerMobileNotificationSync() {
+    if (ref.read(localNotificationServiceProvider).isMobileSupported) {
+      ref.read(notificationSyncTriggerProvider.notifier).bump();
+    }
   }
 }
 

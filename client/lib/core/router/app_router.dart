@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'package:axes_client/core/widgets/axes_state_views.dart';
+import 'package:axes_client/core/widgets/cosmic_backdrop.dart';
 import 'package:axes_client/features/auth/presentation/pages/login_page.dart';
 import 'package:axes_client/features/auth/presentation/pages/register_page.dart';
 import 'package:axes_client/features/auth/presentation/providers/auth_provider.dart';
@@ -15,6 +17,8 @@ import 'package:axes_client/features/habits/presentation/pages/habit_detail_page
 import 'package:axes_client/features/habits/presentation/pages/habit_editor_page.dart';
 import 'package:axes_client/features/habits/presentation/pages/habits_page.dart';
 import 'package:axes_client/features/lists/presentation/pages/list_detail_page.dart';
+import 'package:axes_client/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:axes_client/features/onboarding/presentation/providers/onboarding_provider.dart';
 import 'package:axes_client/features/settings/presentation/pages/appearance_settings_page.dart';
 import 'package:axes_client/features/settings/presentation/pages/date_time_settings_page.dart';
 import 'package:axes_client/features/settings/presentation/pages/settings_page.dart';
@@ -36,31 +40,59 @@ GoRouter appRouter(Ref ref) {
   ref.listen(authProvider.select((s) => s.isLoading), (_, _) {
     authRefresh.value++;
   });
+  ref.listen(onboardingProvider.select((s) => s.value), (_, _) {
+    authRefresh.value++;
+  });
+  ref.listen(onboardingProvider.select((s) => s.isLoading), (_, _) {
+    authRefresh.value++;
+  });
   ref.onDispose(authRefresh.dispose);
 
   final router = GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: '/today',
+    initialLocation: '/boot',
     refreshListenable: authRefresh,
     redirect: (context, state) {
       final authState = ref.read(authProvider);
-      if (authState.isLoading && !authState.hasValue) {
-        return null;
+      final onboardingState = ref.read(onboardingProvider);
+      final isBootLoading = (authState.isLoading && !authState.hasValue) ||
+          (onboardingState.isLoading && !onboardingState.hasValue);
+      final location = state.uri.path;
+
+      if (isBootLoading) {
+        return location == '/boot' ? null : '/boot';
       }
 
       final isAuthenticated = authState.value != null;
-      final location = state.uri.path;
+      final hasSeenOnboarding = onboardingState.value ?? false;
       final isAuthRoute = location == '/login' || location == '/register';
 
-      if (!isAuthenticated && !isAuthRoute) {
-        return '/login';
+      if (!isAuthenticated) {
+        if (!hasSeenOnboarding && location != '/onboarding') {
+          return '/onboarding';
+        }
+        if (hasSeenOnboarding && !isAuthRoute && location != '/onboarding') {
+          return '/login';
+        }
+        return null;
       }
-      if (isAuthenticated && (isAuthRoute || location == '/')) {
+      if (isAuthRoute ||
+          location == '/onboarding' ||
+          location == '/boot' ||
+          location == '/') {
         return '/today';
       }
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/boot',
+        builder: (_, _) => const _BootSplashPage(),
+      ),
+      GoRoute(
+        path: '/onboarding',
+        builder: (_, _) => const OnboardingPage(),
+      ),
       GoRoute(
         path: '/login',
         builder: (_, _) => const LoginPage(),
@@ -147,4 +179,19 @@ GoRouter appRouter(Ref ref) {
 
   ref.onDispose(router.dispose);
   return router;
+}
+
+class _BootSplashPage extends StatelessWidget {
+  const _BootSplashPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      backgroundColor: Colors.transparent,
+      body: CosmicBackdrop(
+        ambient: true,
+        child: AxesLoadingView(),
+      ),
+    );
+  }
 }

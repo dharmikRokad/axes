@@ -22,6 +22,9 @@ dependencies:
   pretty_dio_logger: ^1.4.0
   riverpod_annotation: ^4.0.8
   table_calendar: ^3.2.0
+  flutter_local_notifications: ^23.2.0
+  timezone: ^0.11.2
+  flutter_timezone: ^5.1.1
 
 dev_dependencies:
   flutter_test:

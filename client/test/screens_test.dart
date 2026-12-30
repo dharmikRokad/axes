@@ -7,12 +7,15 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:axes_client/core/router/app_router.dart';
 import 'package:axes_client/core/theme/app_theme.dart';
+import 'package:axes_client/core/widgets/axes_snackbar.dart';
 import 'package:axes_client/main.dart' as app_main;
 import 'package:axes_client/core/usecases/usecase.dart';
 import 'package:axes_client/features/auth/domain/entities/user_entity.dart';
 import 'package:axes_client/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:axes_client/features/auth/presentation/pages/login_page.dart';
+import 'package:axes_client/features/auth/presentation/pages/register_page.dart';
 import 'package:axes_client/features/auth/presentation/providers/auth_provider.dart';
 import 'package:axes_client/features/calendar/domain/entities/calendar_feed_entity.dart';
 import 'package:axes_client/features/calendar/domain/repositories/calendar_repository.dart';
@@ -33,6 +36,9 @@ import 'package:axes_client/features/habits/presentation/providers/habits_provid
 import 'package:axes_client/features/lists/domain/entities/calendar_list_entity.dart';
 import 'package:axes_client/features/lists/domain/usecases/list_usecases.dart';
 import 'package:axes_client/features/lists/presentation/providers/lists_provider.dart';
+import 'package:axes_client/features/onboarding/domain/usecases/onboarding_usecases.dart';
+import 'package:axes_client/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:axes_client/features/onboarding/presentation/providers/onboarding_provider.dart';
 import 'package:axes_client/features/settings/domain/usecases/settings_usecases.dart';
 import 'package:axes_client/features/settings/presentation/pages/appearance_settings_page.dart';
 import 'package:axes_client/features/settings/presentation/providers/settings_provider.dart';
@@ -60,6 +66,12 @@ class _MockGetCountdownsUseCase extends Mock implements GetCountdownsUseCase {}
 
 class _MockGetCalendarFeedUseCase extends Mock
     implements GetCalendarFeedUseCase {}
+
+class _MockGetOnboardingSeenUseCase extends Mock
+    implements GetOnboardingSeenUseCase {}
+
+class _MockCompleteOnboardingUseCase extends Mock
+    implements CompleteOnboardingUseCase {}
 
 void main() {
   const testUser = UserEntity(
@@ -716,5 +728,254 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byTooltip('Schedule Event'), findsOneWidget);
+  });
+
+  testWidgets('OnboardingPage advances across 3 slides and finishes to Login', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final getCurrent = _MockGetCurrentUserUseCase();
+    final getSeen = _MockGetOnboardingSeenUseCase();
+    final complete = _MockCompleteOnboardingUseCase();
+    when(() => getCurrent(any())).thenAnswer((_) async => right(null));
+    when(() => getSeen(any())).thenAnswer((_) async => right(false));
+    when(() => complete(any())).thenAnswer((_) async => right(unit));
+
+    final router = GoRouter(
+      initialLocation: '/onboarding',
+      routes: [
+        GoRoute(
+          path: '/onboarding',
+          builder: (_, _) => const OnboardingPage(),
+        ),
+        GoRoute(
+          path: '/login',
+          builder: (_, _) => const LoginPage(),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          getCurrentUserUseCaseProvider.overrideWithValue(getCurrent),
+          getOnboardingSeenUseCaseProvider.overrideWithValue(getSeen),
+          completeOnboardingUseCaseProvider.overrideWithValue(complete),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.buildTheme(
+            brightness: Brightness.light,
+            colorSeriesKey: 'default',
+          ),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('PLAN EVERY DAY'), findsOneWidget);
+    expect(find.text('GET STARTED'), findsOneWidget);
+
+    await tester.tap(find.text('GET STARTED'));
+    await tester.pumpAndSettle();
+    expect(find.text('BUILD CONSISTENCY'), findsOneWidget);
+    expect(find.text('NEXT'), findsOneWidget);
+
+    await tester.tap(find.text('NEXT'));
+    await tester.pumpAndSettle();
+    expect(find.text('COUNT EVERY MILESTONE'), findsOneWidget);
+    expect(find.text('CONTINUE'), findsOneWidget);
+
+    await tester.tap(find.text('CONTINUE'));
+    await tester.pumpAndSettle();
+
+    verify(() => complete(any())).called(1);
+    expect(find.text('Sign In'), findsOneWidget);
+  });
+
+  testWidgets('OnboardingPage skip button completes onboarding and navigates to Login', (
+    tester,
+  ) async {
+    final getCurrent = _MockGetCurrentUserUseCase();
+    final getSeen = _MockGetOnboardingSeenUseCase();
+    final complete = _MockCompleteOnboardingUseCase();
+    when(() => getCurrent(any())).thenAnswer((_) async => right(null));
+    when(() => getSeen(any())).thenAnswer((_) async => right(false));
+    when(() => complete(any())).thenAnswer((_) async => right(unit));
+
+    final router = GoRouter(
+      initialLocation: '/onboarding',
+      routes: [
+        GoRoute(
+          path: '/onboarding',
+          builder: (_, _) => const OnboardingPage(),
+        ),
+        GoRoute(
+          path: '/login',
+          builder: (_, _) => const LoginPage(),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          getCurrentUserUseCaseProvider.overrideWithValue(getCurrent),
+          getOnboardingSeenUseCaseProvider.overrideWithValue(getSeen),
+          completeOnboardingUseCaseProvider.overrideWithValue(complete),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Skip onboarding'));
+    await tester.pumpAndSettle();
+
+    verify(() => complete(any())).called(1);
+    expect(find.text('Axes'), findsOneWidget);
+    expect(find.text('Sign In'), findsOneWidget);
+  });
+
+  testWidgets('appRouter routes fresh unauthenticated user to /onboarding and returning user to /login', (
+    tester,
+  ) async {
+    final getCurrent = _MockGetCurrentUserUseCase();
+    final getSeen = _MockGetOnboardingSeenUseCase();
+    when(() => getCurrent(any())).thenAnswer((_) async => right(null));
+    when(() => getSeen(any())).thenAnswer((_) async => right(false));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        key: const ValueKey('fresh-user-scope'),
+        overrides: [
+          getCurrentUserUseCaseProvider.overrideWithValue(getCurrent),
+          getOnboardingSeenUseCaseProvider.overrideWithValue(getSeen),
+        ],
+        child: Consumer(
+          builder: (context, ref, _) {
+            final router = ref.watch(appRouterProvider);
+            return MaterialApp.router(routerConfig: router);
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('PLAN EVERY DAY'), findsOneWidget);
+
+    when(() => getSeen(any())).thenAnswer((_) async => right(true));
+    await tester.pumpWidget(
+      ProviderScope(
+        key: const ValueKey('returning-user-scope'),
+        overrides: [
+          getCurrentUserUseCaseProvider.overrideWithValue(getCurrent),
+          getOnboardingSeenUseCaseProvider.overrideWithValue(getSeen),
+        ],
+        child: Consumer(
+          builder: (context, ref, _) {
+            final router = ref.watch(appRouterProvider);
+            return MaterialApp.router(routerConfig: router);
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Sign In'), findsOneWidget);
+  });
+
+  testWidgets('RegisterPage renders glass auth UI and validates inputs', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final getCurrent = _MockGetCurrentUserUseCase();
+    when(() => getCurrent(any())).thenAnswer((_) async => right(null));
+
+    await tester.pumpWidget(
+      wrap(
+        const RegisterPage(),
+        [getCurrentUserUseCaseProvider.overrideWithValue(getCurrent)],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Create Account'), findsOneWidget);
+    expect(find.text('Sign Up'), findsOneWidget);
+
+    await tester.tap(find.text('Sign Up'));
+    await tester.pump();
+    expect(find.text('Email required'), findsOneWidget);
+    expect(find.text('Minimum 6 characters required'), findsOneWidget);
+  });
+
+  testWidgets('AxesSnackBar renders floating glass toast with action and dismiss', (
+    tester,
+  ) async {
+    var actionTapped = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.buildTheme(
+          brightness: Brightness.dark,
+          colorSeriesKey: 'default',
+        ),
+        home: Scaffold(
+          body: Builder(
+            builder: (ctx) => Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FilledButton(
+                    onPressed: () => AxesSnackBar.show(
+                      ctx,
+                      title: 'Synced',
+                      message: 'Overdue items moved to Today',
+                      tone: AxesSnackBarTone.success,
+                      actionLabel: 'Undo',
+                      onAction: () => actionTapped = true,
+                    ),
+                    child: const Text('Show Toast'),
+                  ),
+                  FilledButton(
+                    onPressed: () =>
+                        AxesSnackBar.error(ctx, 'Connection timed out'),
+                    child: const Text('Show Error'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Show Toast'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Synced'), findsOneWidget);
+    expect(find.text('Overdue items moved to Today'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(actionTapped, isTrue);
+
+    await tester.tap(find.text('Show Error'));
+    await tester.pumpAndSettle();
+    expect(find.text('Connection timed out'), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Dismiss'));
+    await tester.pumpAndSettle();
+    expect(find.text('Connection timed out'), findsNothing);
   });
 }

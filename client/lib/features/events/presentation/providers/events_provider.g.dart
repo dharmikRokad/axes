@@ -388,7 +388,7 @@ final class EventActionsNotifierProvider
 }
 
 String _$eventActionsNotifierHash() =>
-    r'f7b12153f29ef47d96206b8e800c1e4a61dc16bd';
+    r'a5de96493fc55ac5d1a2ba8b3461963a61d0e64b';
 
 /// Centralized Event & Task mutation controller that keeps Today, Calendar,
 /// and Lists synchronized.

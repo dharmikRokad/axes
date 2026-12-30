@@ -8,6 +8,7 @@ import 'package:axes_client/core/extensions/spacing_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_badges.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
+import 'package:axes_client/core/widgets/axes_snackbar.dart';
 import 'package:axes_client/features/events/domain/entities/event_entity.dart';
 import 'package:axes_client/features/events/domain/repositories/event_repository.dart';
 import 'package:axes_client/features/events/presentation/providers/events_provider.dart';
@@ -161,9 +162,7 @@ class _EventDetailSheetState extends ConsumerState<EventDetailSheet> {
     setState(() => _busy = false);
 
     result.fold(
-      (failure) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.message)),
-      ),
+      (failure) => AxesSnackBar.error(context, failure.message),
       (updated) => setState(() => _event = updated),
     );
   }
@@ -302,9 +301,7 @@ class _EventDetailSheetState extends ConsumerState<EventDetailSheet> {
         await ref.read(eventActionsProvider.notifier).deleteEvent(_event);
     if (!mounted) return;
     if (failure != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(failure.message)),
-      );
+      AxesSnackBar.error(context, failure.message);
       return;
     }
     Navigator.of(context).pop();

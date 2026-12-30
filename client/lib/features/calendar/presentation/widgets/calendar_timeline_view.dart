@@ -9,6 +9,7 @@ import 'package:axes_client/core/extensions/context_extensions.dart';
 import 'package:axes_client/core/extensions/datetime_extensions.dart';
 import 'package:axes_client/core/extensions/spacing_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
+import 'package:axes_client/core/widgets/axes_snackbar.dart';
 import 'package:axes_client/features/auth/domain/entities/user_entity.dart';
 import 'package:axes_client/features/calendar/domain/entities/calendar_feed_entity.dart';
 import 'package:axes_client/features/events/domain/entities/event_entity.dart';
@@ -282,9 +283,7 @@ class _CalendarTimelineViewState extends ConsumerState<CalendarTimelineView> {
         );
     if (!mounted) return;
     res.fold(
-      (f) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(f.message)),
-      ),
+      (f) => AxesSnackBar.error(context, f.message),
       (_) {},
     );
   }
@@ -308,7 +307,7 @@ class _DayHeadersRow extends StatelessWidget {
     final today = DateTime.now().startOfDay;
     return Container(
       decoration: BoxDecoration(
-        color: context.appColors.cardSurface,
+        color: context.appColors.subtleSurface,
         border: Border(bottom: BorderSide(color: context.appColors.cardBorder)),
       ),
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
