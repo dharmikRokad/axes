@@ -25,7 +25,7 @@ final _eventRepository = EventRepository(recurrenceService: _recurrenceService);
 final _habitRepository = HabitRepository();
 final _countdownRepository = CountdownRepository();
 
-bool _envLoaded = false;
+DotEnv? _env;
 
 /// Root middleware configuring logging, CORS, DB, and DI providers.
 Handler middleware(Handler handler) {
@@ -47,11 +47,16 @@ Handler middleware(Handler handler) {
       )
       .use((innerHandler) {
         return (context) async {
-          if (!_envLoaded) {
-            final env = DotEnv(includePlatformEnvironment: true)..load();
+          if (_env == null) {
+            final env = DotEnv(
+              includePlatformEnvironment: true,
+              quiet: true,
+            )..load();
             _tokenService.updateEnv(env);
-            await MongoDataSource.init(env: env);
-            _envLoaded = true;
+            _env = env;
+          }
+          if (!MongoDataSource.isConnected) {
+            await MongoDataSource.init(env: _env);
           }
           return innerHandler(context);
         };

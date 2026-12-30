@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dotenv/dotenv.dart';
 import 'package:mongo_dart/mongo_dart.dart';
 
@@ -5,18 +7,39 @@ import 'package:mongo_dart/mongo_dart.dart';
 class MongoDataSource {
   static Db? _db;
   static bool _indexesEnsured = false;
+  static Future<void>? _initFuture;
 
-  /// Connects to MongoDB using `MONGODB_URI` from [env] and ensures indexes.
-  static Future<void> init({DotEnv? env}) async {
-    if (_db != null && _db!.isConnected) return;
+  /// Whether the underlying MongoDB connection is currently open.
+  static bool get isConnected => _db != null && _db!.isConnected;
 
-    final connectionString = env?['MONGODB_URI'];
+  /// Connects to MongoDB using `MONGODB_URI` from [env] or platform env
+  /// and ensures indexes.
+  static Future<void> init({DotEnv? env}) {
+    if (isConnected) return Future.value();
+    return _initFuture ??= _connect(env: env).whenComplete(() {
+      _initFuture = null;
+    });
+  }
+
+  static Future<void> _connect({DotEnv? env}) async {
+    if (isConnected) return;
+
+    final connectionString =
+        env?['MONGODB_URI'] ?? Platform.environment['MONGODB_URI'];
     if (connectionString == null || connectionString.isEmpty) {
-      throw Exception('MONGODB_URI not found in .env file');
+      throw Exception('MONGODB_URI is not set in environment or .env file');
     }
 
-    _db = await Db.create(connectionString);
-    await _db!.open();
+    if (_db != null) {
+      try {
+        await _db!.close();
+      } catch (_) {}
+      _db = null;
+    }
+
+    final db = await Db.create(connectionString);
+    await db.open();
+    _db = db;
     await ensureIndexes();
   }
 
