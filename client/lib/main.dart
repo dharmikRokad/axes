@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:axes_client/core/network/dio_client.dart';
+import 'package:axes_client/core/notifications/local_notification_service.dart';
+import 'package:axes_client/core/notifications/notification_sync_provider.dart';
 import 'package:axes_client/core/router/app_router.dart';
 import 'package:axes_client/core/theme/app_theme.dart';
 import 'package:axes_client/features/auth/domain/entities/user_entity.dart';
@@ -62,6 +66,12 @@ Future<void> main() async {
     await SystemChrome.setPreferredOrientations(resolved.orientations);
   }
   await initDependencies();
+  if (!sl.isRegistered<LocalNotificationService>()) {
+    sl.registerLazySingleton<LocalNotificationService>(
+      () => MobileLocalNotificationService(),
+    );
+  }
+  await sl<LocalNotificationService>().initialize();
 
   runApp(const ProviderScope(child: AxesApp()));
 }
@@ -77,6 +87,7 @@ class AxesApp extends ConsumerStatefulWidget {
 
 class _AxesAppState extends ConsumerState<AxesApp> with WidgetsBindingObserver {
   bool? _lastMobilePortraitLock;
+  String? _pendingNotificationRoute;
 
   @override
   void initState() {
@@ -87,6 +98,9 @@ class _AxesAppState extends ConsumerState<AxesApp> with WidgetsBindingObserver {
         ref.read(authProvider.notifier).expireSession();
       }
     };
+    if (sl.isRegistered<LocalNotificationService>()) {
+      sl<LocalNotificationService>().setTapHandler(_handleNotificationTap);
+    }
   }
 
   @override
@@ -112,13 +126,62 @@ class _AxesAppState extends ConsumerState<AxesApp> with WidgetsBindingObserver {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (state == AppLifecycleState.resumed && mounted) {
+      unawaited(ref.read(notificationSyncProvider.notifier).syncFromServer());
+    }
+  }
+
+  @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
+  void _handleNotificationTap(String payload) {
+    if (!mounted) return;
+    _pendingNotificationRoute = _normalizeNotificationRoute(payload);
+    _flushPendingNotificationRoute();
+  }
+
+  void _flushPendingNotificationRoute() {
+    final route = _pendingNotificationRoute;
+    if (!mounted || route == null) return;
+
+    final authState = ref.read(authProvider);
+    if (authState.isLoading || !authState.hasValue) return;
+
+    _pendingNotificationRoute = null;
+    if (authState.value != null) {
+      ref.read(appRouterProvider).go(route);
+    }
+  }
+
+  String _normalizeNotificationRoute(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed == '/today' ||
+        trimmed == '/calendar' ||
+        trimmed == '/habits' ||
+        trimmed == '/countdowns') {
+      return trimmed;
+    }
+    final habitMatch = RegExp(r'^/habits/[A-Za-z0-9_-]+$');
+    if (habitMatch.hasMatch(trimmed)) return trimmed;
+    final countdownMatch = RegExp(r'^/countdowns/[A-Za-z0-9_-]+$');
+    if (countdownMatch.hasMatch(trimmed)) return trimmed;
+    return '/today';
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.listen(notificationSyncProvider, (_, _) {});
+    ref.listen(authProvider, (_, next) {
+      if (!next.isLoading) {
+        _flushPendingNotificationRoute();
+      }
+    });
+
     final prefs = ref.watch(
       settingsProvider.select((s) => s.value ?? const UserPreferencesEntity()),
     );

@@ -434,7 +434,7 @@ final class HabitsNotifierProvider
   HabitsNotifier create() => HabitsNotifier();
 }
 
-String _$habitsNotifierHash() => r'a1856f610f27b9a5858b110b648dcca7a2b72f08';
+String _$habitsNotifierHash() => r'05bc487b8c9e41091688d2b3c2250e9aa25ee114';
 
 /// Manages habits list, streaks, and daily check-ins.
 

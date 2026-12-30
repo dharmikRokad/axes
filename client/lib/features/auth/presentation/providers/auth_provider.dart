@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:axes_client/core/error/failures.dart';
+import 'package:axes_client/core/notifications/notification_trigger_provider.dart';
 import 'package:axes_client/core/usecases/usecase.dart';
 import 'package:axes_client/features/auth/domain/entities/user_entity.dart';
 import 'package:axes_client/features/auth/domain/usecases/auth_usecases.dart';
@@ -70,11 +73,13 @@ class AuthNotifier extends _$AuthNotifier {
 
   Future<void> logout() async {
     await ref.read(logoutUseCaseProvider)(const NoParams());
+    await ref.read(localNotificationServiceProvider).cancelAll();
     if (!ref.mounted) return;
     state = const AsyncData(null);
   }
 
   void expireSession() {
+    unawaited(ref.read(localNotificationServiceProvider).cancelAll());
     if (!ref.mounted) return;
     state = const AsyncData(null);
   }

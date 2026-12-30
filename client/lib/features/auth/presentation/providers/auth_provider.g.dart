@@ -209,7 +209,7 @@ final class AuthNotifierProvider
   AuthNotifier create() => AuthNotifier();
 }
 
-String _$authNotifierHash() => r'074df5c0a60f0913a1c25d2612fb671b42512d17';
+String _$authNotifierHash() => r'5278620b2f9f1ed97cbdc3ebbce84e1d3fbc4ef4';
 
 /// Manages authenticated user session state across the app.
 

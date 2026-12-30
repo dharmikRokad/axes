@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:axes_client/core/extensions/context_extensions.dart';
 import 'package:axes_client/core/extensions/spacing_extensions.dart';
 import 'package:axes_client/core/extensions/widget_extensions.dart';
+import 'package:axes_client/core/notifications/notification_sync_provider.dart';
+import 'package:axes_client/core/notifications/notification_trigger_provider.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
 import 'package:axes_client/core/widgets/axes_shell_scope.dart';
@@ -50,6 +52,7 @@ class SettingsPage extends StatelessWidget {
                 ],
               ),
             ),
+            const _MobileRemindersCard(),
             AppSpacing.lg.vBox,
             const _SignOutCard(),
           ],
@@ -173,6 +176,91 @@ class _SettingsNavTile extends StatelessWidget {
       trailing: const Icon(Icons.chevron_right_rounded),
       onTap: onTap,
     ).paddingSymmetric(v: AppSpacing.xs);
+  }
+}
+
+class _MobileRemindersCard extends ConsumerWidget {
+  const _MobileRemindersCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isMobile =
+        ref.watch(localNotificationServiceProvider).isMobileSupported;
+    if (!isMobile) return const SizedBox.shrink();
+
+    final status = ref.watch(notificationSyncProvider).value;
+    final granted = status?.notificationsGranted ?? false;
+    final exact = status?.exactAlarmsGranted ?? false;
+
+    final subtitle = switch ((granted, exact)) {
+      (false, _) => 'Notifications disabled • Tap to enable',
+      (true, false) => 'Enabled • Tap to allow exact reminder timing',
+      (true, true) => 'Enabled • Exact reminder timing active',
+    };
+
+    return Column(
+      children: [
+        AppSpacing.lg.vBox,
+        AxesCard(
+          onTap: () => _handleEnable(ref, granted),
+          child: Row(
+            children: [
+              Icon(
+                granted
+                    ? Icons.notifications_active_outlined
+                    : Icons.notifications_off_outlined,
+                color: granted
+                    ? context.color.primary
+                    : context.color.onSurfaceVariant,
+              ),
+              AppSpacing.lg.hBox,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Mobile Reminders',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    AppSpacing.xs.vBox,
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.text.bodySmall?.copyWith(
+                        color: context.color.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (granted)
+                TextButton(
+                  onPressed: () => ref
+                      .read(notificationSyncProvider.notifier)
+                      .sendTestNotification(),
+                  child: const Text('Test'),
+                )
+              else
+                const Icon(Icons.chevron_right_rounded),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _handleEnable(WidgetRef ref, bool wasGranted) async {
+    final updated = await ref
+        .read(notificationSyncProvider.notifier)
+        .requestPermissionsAndSync();
+    if (!updated.notificationsGranted && !wasGranted) {
+      await ref.read(notificationSyncProvider.notifier).openSystemSettings();
+    }
   }
 }
 

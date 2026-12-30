@@ -337,7 +337,7 @@ final class CountdownsNotifierProvider
 }
 
 String _$countdownsNotifierHash() =>
-    r'1482ce7522955a0a892d3d04fa98e6074156c820';
+    r'ac364bdbdacf766826d84a82837fe7d6bcb4c427';
 
 /// Manages countdowns, birthdays, anniversaries, and holidays.
 
