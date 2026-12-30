@@ -15,6 +15,8 @@ import 'package:axes_client/features/habits/presentation/pages/habit_detail_page
 import 'package:axes_client/features/habits/presentation/pages/habit_editor_page.dart';
 import 'package:axes_client/features/habits/presentation/pages/habits_page.dart';
 import 'package:axes_client/features/lists/presentation/pages/list_detail_page.dart';
+import 'package:axes_client/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:axes_client/features/onboarding/presentation/providers/onboarding_provider.dart';
 import 'package:axes_client/features/settings/presentation/pages/appearance_settings_page.dart';
 import 'package:axes_client/features/settings/presentation/pages/date_time_settings_page.dart';
 import 'package:axes_client/features/settings/presentation/pages/settings_page.dart';
@@ -36,6 +38,12 @@ GoRouter appRouter(Ref ref) {
   ref.listen(authProvider.select((s) => s.isLoading), (_, _) {
     authRefresh.value++;
   });
+  ref.listen(onboardingProvider.select((s) => s.value), (_, _) {
+    authRefresh.value++;
+  });
+  ref.listen(onboardingProvider.select((s) => s.isLoading), (_, _) {
+    authRefresh.value++;
+  });
   ref.onDispose(authRefresh.dispose);
 
   final router = GoRouter(
@@ -44,23 +52,36 @@ GoRouter appRouter(Ref ref) {
     refreshListenable: authRefresh,
     redirect: (context, state) {
       final authState = ref.read(authProvider);
-      if (authState.isLoading && !authState.hasValue) {
+      final onboardingState = ref.read(onboardingProvider);
+      if ((authState.isLoading && !authState.hasValue) ||
+          (onboardingState.isLoading && !onboardingState.hasValue)) {
         return null;
       }
 
       final isAuthenticated = authState.value != null;
+      final hasSeenOnboarding = onboardingState.value ?? false;
       final location = state.uri.path;
       final isAuthRoute = location == '/login' || location == '/register';
 
-      if (!isAuthenticated && !isAuthRoute) {
-        return '/login';
+      if (!isAuthenticated) {
+        if (!hasSeenOnboarding && location != '/onboarding') {
+          return '/onboarding';
+        }
+        if (hasSeenOnboarding && !isAuthRoute && location != '/onboarding') {
+          return '/login';
+        }
+        return null;
       }
-      if (isAuthenticated && (isAuthRoute || location == '/')) {
+      if (isAuthRoute || location == '/onboarding' || location == '/') {
         return '/today';
       }
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/onboarding',
+        builder: (_, _) => const OnboardingPage(),
+      ),
       GoRoute(
         path: '/login',
         builder: (_, _) => const LoginPage(),

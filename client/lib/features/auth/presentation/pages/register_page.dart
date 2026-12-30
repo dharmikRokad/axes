@@ -4,45 +4,24 @@ import 'package:go_router/go_router.dart';
 
 import 'package:axes_client/core/extensions/context_extensions.dart';
 import 'package:axes_client/core/extensions/spacing_extensions.dart';
-import 'package:axes_client/core/extensions/widget_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
-import 'package:axes_client/core/widgets/axes_card.dart';
+import 'package:axes_client/core/widgets/glass_surface.dart';
 import 'package:axes_client/features/auth/presentation/providers/auth_provider.dart';
-import 'package:axes_client/features/auth/presentation/widgets/auth_header.dart';
+import 'package:axes_client/features/auth/presentation/widgets/cosmic_auth_shell.dart';
 
-/// Account creation screen aligned with the Axes design system.
-class RegisterPage extends StatelessWidget {
+/// Account creation screen sharing the cosmic glassmorphism design language.
+class RegisterPage extends ConsumerStatefulWidget {
   const RegisterPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AppSizes.authCardMaxWidth),
-            child: const _RegisterFormCard(),
-          ).centered(),
-        ),
-      ),
-    );
-  }
+  ConsumerState<RegisterPage> createState() => _RegisterPageState();
 }
 
-class _RegisterFormCard extends ConsumerStatefulWidget {
-  const _RegisterFormCard();
-
-  @override
-  ConsumerState<_RegisterFormCard> createState() => _RegisterFormCardState();
-}
-
-class _RegisterFormCardState extends ConsumerState<_RegisterFormCard> {
+class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _obscurePassword = true;
   bool _submitting = false;
 
   @override
@@ -78,93 +57,52 @@ class _RegisterFormCardState extends ConsumerState<_RegisterFormCard> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const AuthHeader(
-          title: 'Create Account',
-          subtitle: 'Start organizing your day in one place',
-        ),
-        AppSpacing.xl.vBox,
-        AxesCard(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextFormField(
-                  controller: _nameController,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Display Name (optional)',
-                    prefixIcon: Icon(Icons.person_outline_rounded),
-                  ),
-                ),
-                AppSpacing.lg.vBox,
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    prefixIcon: Icon(Icons.email_outlined),
-                  ),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Email required' : null,
-                ),
-                AppSpacing.lg.vBox,
-                TextFormField(
-                  controller: _passwordController,
-                  obscureText: _obscurePassword,
-                  textInputAction: TextInputAction.done,
-                  onFieldSubmitted: (_) => _submit(),
-                  decoration: InputDecoration(
-                    labelText: 'Password (min 6 chars)',
-                    prefixIcon: const Icon(Icons.lock_outline_rounded),
-                    suffixIcon: IconButton(
-                      tooltip: _obscurePassword ? 'Show password' : 'Hide password',
-                      onPressed: () =>
-                          setState(() => _obscurePassword = !_obscurePassword),
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                      ),
-                    ),
-                  ),
-                  validator: (v) => (v == null || v.length < 6)
-                      ? 'Minimum 6 characters required'
-                      : null,
-                ),
-                AppSpacing.xl.vBox,
-                FilledButton(
-                  onPressed: _submitting ? null : _submit,
-                  child: AnimatedSwitcher(
-                    duration: AppDurations.fast,
-                    child: _submitting
-                        ? SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: context.color.onPrimary,
-                            ),
-                          )
-                        : const Text('Sign Up'),
-                  ),
-                ),
-              ],
+    return CosmicAuthShell(
+      title: 'Create Account',
+      subtitle: 'Start organizing your day in one place',
+      footerLabel: 'Already have an account? Sign in',
+      onFooterPressed: _submitting ? null : () => context.go('/login'),
+      pageProgress: 1.55,
+      formCard: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            GlassTextFormField(
+              controller: _nameController,
+              labelText: 'Display Name (optional)',
+              prefixIcon: Icons.person_outline_rounded,
+              textInputAction: TextInputAction.next,
             ),
-          ),
+            AppSpacing.lg.vBox,
+            GlassTextFormField(
+              controller: _emailController,
+              labelText: 'Email',
+              prefixIcon: Icons.email_outlined,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Email required' : null,
+            ),
+            AppSpacing.lg.vBox,
+            GlassPasswordFormField(
+              controller: _passwordController,
+              labelText: 'Password (min 6 chars)',
+              onFieldSubmitted: (_) => _submit(),
+              validator: (v) => (v == null || v.length < 6)
+                  ? 'Minimum 6 characters required'
+                  : null,
+            ),
+            AppSpacing.xl.vBox,
+            GlassPillButton(
+              label: 'Sign Up',
+              expand: true,
+              isLoading: _submitting,
+              onPressed: _submit,
+            ),
+          ],
         ),
-        AppSpacing.lg.vBox,
-        TextButton(
-          onPressed: _submitting ? null : () => context.go('/login'),
-          child: const Text('Already have an account? Sign in'),
-        ),
-      ],
+      ),
     );
   }
 }

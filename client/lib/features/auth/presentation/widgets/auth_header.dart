@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import 'package:axes_client/core/extensions/context_extensions.dart';
 import 'package:axes_client/core/extensions/spacing_extensions.dart';
+import 'package:axes_client/core/theme/app_colors.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
+import 'package:axes_client/core/widgets/glass_surface.dart';
 
-/// Shared brand header displayed on Login and Register screens.
+/// Shared frosted brand header displayed on Login and Register screens.
 class AuthHeader extends StatelessWidget {
   const AuthHeader({
     super.key,
@@ -19,25 +21,22 @@ class AuthHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Container(
-          width: 68,
-          height: 68,
-          decoration: BoxDecoration(
-            color: context.color.primary.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(AppRadius.large),
-          ),
-          child: Icon(
+        GlassCard(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          borderRadius: AppRadius.large,
+          child: const Icon(
             Icons.event_available_rounded,
-            size: 36,
-            color: context.color.primary,
+            size: 34,
+            color: CosmicColors.headlineStart,
           ),
         ),
         AppSpacing.lg.vBox,
-        Text(
+        CosmicGradientText(
           title,
           textAlign: TextAlign.center,
           style: context.text.headlineMedium?.copyWith(
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.3,
           ),
         ),
         AppSpacing.xs.vBox,
@@ -45,7 +44,7 @@ class AuthHeader extends StatelessWidget {
           subtitle,
           textAlign: TextAlign.center,
           style: context.text.bodyMedium?.copyWith(
-            color: context.color.onSurfaceVariant,
+            color: CosmicColors.textSecondary,
           ),
         ),
       ],

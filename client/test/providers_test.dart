@@ -25,6 +25,8 @@ import 'package:axes_client/features/habits/presentation/providers/habits_provid
 import 'package:axes_client/features/lists/domain/entities/calendar_list_entity.dart';
 import 'package:axes_client/features/lists/domain/usecases/list_usecases.dart';
 import 'package:axes_client/features/lists/presentation/providers/lists_provider.dart';
+import 'package:axes_client/features/onboarding/domain/usecases/onboarding_usecases.dart';
+import 'package:axes_client/features/onboarding/presentation/providers/onboarding_provider.dart';
 import 'package:axes_client/features/settings/domain/usecases/settings_usecases.dart';
 import 'package:axes_client/features/settings/presentation/providers/settings_provider.dart';
 import 'package:axes_client/features/today/domain/entities/today_summary_entity.dart';
@@ -60,6 +62,12 @@ class _MockUpdatePreferencesUseCase extends Mock
 
 class _MockGetCachedPreferencesUseCase extends Mock
     implements GetCachedPreferencesUseCase {}
+
+class _MockGetOnboardingSeenUseCase extends Mock
+    implements GetOnboardingSeenUseCase {}
+
+class _MockCompleteOnboardingUseCase extends Mock
+    implements CompleteOnboardingUseCase {}
 
 void main() {
   const testUser = UserEntity(
@@ -319,6 +327,29 @@ void main() {
           .read(eventActionsProvider.notifier)
           .postponeEvents(targetDate: DateTime(2026, 12, 30));
       expect(err, isNull);
+    });
+  });
+
+  group('OnboardingNotifier', () {
+    test('reads persisted flag and marks onboarding seen on complete', () async {
+      final getSeen = _MockGetOnboardingSeenUseCase();
+      final complete = _MockCompleteOnboardingUseCase();
+
+      when(() => getSeen(any())).thenAnswer((_) async => right(false));
+      when(() => complete(any())).thenAnswer((_) async => right(unit));
+
+      final container = ProviderContainer.test(
+        overrides: [
+          getOnboardingSeenUseCaseProvider.overrideWithValue(getSeen),
+          completeOnboardingUseCaseProvider.overrideWithValue(complete),
+        ],
+      );
+
+      expect(await container.read(onboardingProvider.future), isFalse);
+
+      await container.read(onboardingProvider.notifier).completeOnboarding();
+      expect(container.read(onboardingProvider).value, isTrue);
+      verify(() => complete(any())).called(1);
     });
   });
 }

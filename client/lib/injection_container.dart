@@ -29,6 +29,10 @@ import 'package:axes_client/features/lists/data/datasources/list_remote_datasour
 import 'package:axes_client/features/lists/data/repositories/list_repository_impl.dart';
 import 'package:axes_client/features/lists/domain/repositories/list_repository.dart';
 import 'package:axes_client/features/lists/domain/usecases/list_usecases.dart';
+import 'package:axes_client/features/onboarding/data/datasources/onboarding_local_datasource.dart';
+import 'package:axes_client/features/onboarding/data/repositories/onboarding_repository_impl.dart';
+import 'package:axes_client/features/onboarding/domain/repositories/onboarding_repository.dart';
+import 'package:axes_client/features/onboarding/domain/usecases/onboarding_usecases.dart';
 import 'package:axes_client/features/settings/data/datasources/settings_local_datasource.dart';
 import 'package:axes_client/features/settings/data/datasources/settings_remote_datasource.dart';
 import 'package:axes_client/features/settings/data/repositories/settings_repository_impl.dart';
@@ -73,6 +77,16 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton(() => RegisterUseCase(sl()));
   sl.registerLazySingleton(() => LogoutUseCase(sl()));
   sl.registerLazySingleton(() => GetCurrentUserUseCase(sl()));
+
+  // Onboarding
+  sl.registerLazySingleton<OnboardingLocalDataSource>(
+    () => OnboardingLocalDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<OnboardingRepository>(
+    () => OnboardingRepositoryImpl(sl()),
+  );
+  sl.registerLazySingleton(() => GetOnboardingSeenUseCase(sl()));
+  sl.registerLazySingleton(() => CompleteOnboardingUseCase(sl()));
 
   // Settings
   sl.registerLazySingleton<SettingsLocalDataSource>(

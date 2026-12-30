@@ -104,3 +104,42 @@ class AppColors extends ThemeExtension<AppColors> {
     );
   }
 }
+
+/// Centralized palette tokens for cosmic twilight waves, 3D orbs, and frosted glass surfaces.
+abstract final class CosmicColors {
+  static const Color skyTop = Color(0xFF120C48);
+  static const Color skyMid = Color(0xFF2B1668);
+  static const Color horizonRose = Color(0xFFA7347A);
+  static const Color horizonPeach = Color(0xFFED9A7A);
+
+  static const Color waveBackTop = Color(0xFF5A2A82);
+  static const Color waveBackBottom = Color(0xFFB5497F);
+  static const Color waveFrontCrest = Color(0xFFF6CBA8);
+  static const Color waveFrontMid = Color(0xFFCD5D8C);
+  static const Color waveFrontDeep = Color(0xFF3E1C6D);
+
+  static const Color orbHighlight = Color(0xFFFDE7C8);
+  static const Color orbMid = Color(0xFFE76B94);
+  static const Color orbShadow = Color(0xFF471F72);
+  static const Color orbGold = Color(0xFFF6BD60);
+  static const Color orbVioletGlow = Color(0xFF7B4BFF);
+
+  static const Color glassFillTop = Color(0xA6281858);
+  static const Color glassFillBottom = Color(0x7A170D38);
+  static const Color glassBorderLight = Color(0x57FFFFFF);
+  static const Color glassBorderSoft = Color(0x18FFFFFF);
+  static const Color glassInputFill = Color(0x47130B33);
+  static const Color glassShadow = Color(0x66060214);
+
+  static const Color headlineStart = Color(0xFFE9D8FF);
+  static const Color headlineMid = Color(0xFFF9B4D0);
+  static const Color headlineEnd = Color(0xFF8EC5FC);
+
+  static const Color textPrimary = Color(0xFFFFFFFF);
+  static const Color textSecondary = Color(0xD9EEF2FF);
+  static const Color textMuted = Color(0xA6C7D2FE);
+
+  static const Color buttonSurface = Color(0x382D1B69);
+  static const Color buttonGlow = Color(0x599D7BFF);
+  static const Color errorText = Color(0xFFFCA5A5);
+}
