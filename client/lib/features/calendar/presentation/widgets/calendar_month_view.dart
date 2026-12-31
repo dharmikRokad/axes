@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:axes_client/core/widgets/axes_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -645,7 +646,7 @@ class _MonthDayAgendaSheet extends ConsumerWidget {
     required DateTime day,
     required CalendarFeedEntity initialFeed,
   }) {
-    return showModalBottomSheet<void>(
+    return showAxesBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (_) => _MonthDayAgendaSheet(
@@ -699,9 +700,10 @@ class _MonthDayAgendaSheet extends ConsumerWidget {
                   ),
                   FilledButton.tonalIcon(
                     onPressed: () {
-                      Navigator.of(context).pop();
+                      final rootNav = Navigator.of(context, rootNavigator: true);
+                      rootNav.pop();
                       QuickCreateEventSheet.show(
-                        context,
+                        rootNav.context,
                         initialType: EventType.event,
                         initialDate: day,
                       );

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:axes_client/core/extensions/context_extensions.dart';
 import 'package:axes_client/core/extensions/spacing_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
+import 'package:axes_client/core/widgets/axes_bottom_sheet.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
 import 'package:axes_client/core/widgets/axes_pickers.dart';
 import 'package:axes_client/core/widgets/axes_snackbar.dart';
@@ -20,7 +21,7 @@ class ListEditorSheet extends ConsumerStatefulWidget {
     BuildContext context, {
     CalendarListEntity? existing,
   }) {
-    return showModalBottomSheet<void>(
+    return showAxesBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (_) => ListEditorSheet(existing: existing),

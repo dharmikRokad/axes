@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:axes_client/core/extensions/spacing_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
+import 'package:axes_client/core/widgets/axes_bottom_sheet.dart';
 import 'package:axes_client/core/widgets/axes_card.dart';
 import 'package:axes_client/core/widgets/cosmic_scaffold.dart';
 import 'package:axes_client/features/auth/domain/entities/user_entity.dart';
@@ -166,7 +167,7 @@ class _ChoiceRow extends StatelessWidget {
         ],
       ),
       onTap: () async {
-        final chosen = await showModalBottomSheet<String>(
+        final chosen = await showAxesBottomSheet<String>(
           context: context,
           builder: (sheetCtx) => SafeArea(
             child: ListView(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:axes_client/core/widgets/axes_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -302,7 +303,7 @@ class _CalendarOptionsSheet extends ConsumerWidget {
   const _CalendarOptionsSheet();
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet<void>(
+    return showAxesBottomSheet<void>(
       context: context,
       builder: (_) => const _CalendarOptionsSheet(),
     );

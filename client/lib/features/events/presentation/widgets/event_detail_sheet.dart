@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:axes_client/core/widgets/axes_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -31,7 +32,7 @@ class EventDetailSheet extends ConsumerStatefulWidget {
     BuildContext context, {
     required EventEntity event,
   }) {
-    return showModalBottomSheet<void>(
+    return showAxesBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (_) => EventDetailSheet(initialEvent: event),
@@ -285,8 +286,9 @@ class _EventDetailSheetState extends ConsumerState<EventDetailSheet> {
   }
 
   Future<void> _openEditor() async {
-    Navigator.of(context).pop();
-    await QuickCreateEventSheet.show(context, editing: _event);
+    final rootNav = Navigator.of(context, rootNavigator: true);
+    rootNav.pop();
+    await QuickCreateEventSheet.show(rootNav.context, editing: _event);
   }
 
   Future<void> _confirmDelete() async {

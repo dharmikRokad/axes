@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:axes_client/core/widgets/axes_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -97,7 +98,7 @@ class CountdownsPage extends ConsumerWidget {
   }
 
   static Future<void> showCreateTypePicker(BuildContext context) async {
-    final selected = await showModalBottomSheet<CountdownType>(
+    final selected = await showAxesBottomSheet<CountdownType>(
       context: context,
       builder: (ctx) => SafeArea(
         child: Column(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:axes_client/core/widgets/axes_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -110,7 +111,7 @@ class TodayPage extends ConsumerWidget {
     BuildContext context,
     DateTime selectedDate,
   ) async {
-    final choice = await showModalBottomSheet<String>(
+    final choice = await showAxesBottomSheet<String>(
       context: context,
       builder: (ctx) => SafeArea(
         child: Column(

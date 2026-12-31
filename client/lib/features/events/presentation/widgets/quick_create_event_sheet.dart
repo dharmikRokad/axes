@@ -8,6 +8,7 @@ import 'package:axes_client/core/extensions/spacing_extensions.dart';
 import 'package:axes_client/core/extensions/widget_extensions.dart';
 import 'package:axes_client/core/theme/app_tokens.dart';
 import 'package:axes_client/core/widgets/axes_badges.dart';
+import 'package:axes_client/core/widgets/axes_bottom_sheet.dart';
 import 'package:axes_client/core/widgets/axes_pickers.dart';
 import 'package:axes_client/core/widgets/axes_snackbar.dart';
 import 'package:axes_client/features/auth/presentation/providers/auth_provider.dart';
@@ -39,7 +40,7 @@ class QuickCreateEventSheet extends ConsumerStatefulWidget {
     String? initialListId,
     EventEntity? editing,
   }) {
-    return showModalBottomSheet<void>(
+    return showAxesBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (_) => QuickCreateEventSheet(

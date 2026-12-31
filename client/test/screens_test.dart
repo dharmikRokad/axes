@@ -1378,4 +1378,113 @@ void main() {
     expect(size.width, greaterThan(size.height));
     expect(find.text('Log Today'), findsOneWidget);
   });
+
+  testWidgets(
+      'Modal bottom sheets render above mobile floating bottom dock and respect bottom SafeArea',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 760);
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.padding = const FakeViewPadding(top: 24, bottom: 34);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPadding);
+
+    final now = DateTime.now();
+    final targetDay = DateTime(now.year, now.month, 15);
+    final getCurrent = _MockGetCurrentUserUseCase();
+    final getCached = _MockGetCachedPreferencesUseCase();
+    final getLists = _MockGetListsUseCase();
+    final getFeed = _MockGetCalendarFeedUseCase();
+
+    when(() => getCurrent(any())).thenAnswer((_) async => right(testUser));
+    when(() => getCached(any()))
+        .thenAnswer((_) async => right(const UserPreferencesEntity()));
+    when(() => getLists(any())).thenAnswer(
+      (_) async => right([
+        const CalendarListEntity(
+          id: 'l1',
+          ownerId: 'u1',
+          name: 'Inbox',
+          isInbox: true,
+        ),
+      ]),
+    );
+    when(() => getFeed(any())).thenAnswer(
+      (_) async => right(
+        CalendarFeedEntity(
+          from: DateTime(now.year, now.month - 1, 1),
+          to: DateTime(now.year, now.month + 1, 28),
+          events: [
+            EventEntity(
+              id: 'ev-sheet-1',
+              ownerId: 'u1',
+              listId: 'l1',
+              title: 'Roadmap Review',
+              type: EventType.event,
+              startDateTime:
+                  DateTime(targetDay.year, targetDay.month, targetDay.day, 9),
+              hasTime: true,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final rootKey = GlobalKey<NavigatorState>();
+    final shellKey = GlobalKey<NavigatorState>();
+    final router = GoRouter(
+      navigatorKey: rootKey,
+      initialLocation: '/calendar',
+      routes: [
+        ShellRoute(
+          navigatorKey: shellKey,
+          builder: (_, _, child) => AppShellPage(child: child),
+          routes: [
+            GoRoute(path: '/calendar', builder: (_, _) => const CalendarPage()),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          getCurrentUserUseCaseProvider.overrideWithValue(getCurrent),
+          getCachedPreferencesUseCaseProvider.overrideWithValue(getCached),
+          getListsUseCaseProvider.overrideWithValue(getLists),
+          getCalendarFeedUseCaseProvider.overrideWithValue(getFeed),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.buildTheme(
+            brightness: Brightness.light,
+            colorSeriesKey: 'default',
+          ),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Open month day agenda sheet from inside ShellRoute.
+    await tester.tap(find.text('15').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Roadmap Review'), findsOneWidget);
+    expect(find.text('Add').hitTestable(), findsOneWidget);
+    expect(find.byTooltip('Schedule Event').hitTestable(), findsNothing);
+
+    // Transition from the popped day sheet to QuickCreateEventSheet.
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+
+    final saveFinder = find.text('Save');
+    expect(saveFinder, findsOneWidget);
+    expect(saveFinder.hitTestable(), findsOneWidget);
+    expect(find.byTooltip('Schedule Event').hitTestable(), findsNothing);
+
+    // Verify Save sits cleanly above the bottom system SafeArea inset (34px).
+    final saveBottom = tester.getBottomRight(saveFinder).dy;
+    expect(saveBottom, lessThanOrEqualTo(760 - 34));
+  });
 }
